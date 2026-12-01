@@ -49,6 +49,7 @@ jobs:
             ${{ env.obs_path }}/pr_filelist.txt
             ${{ env.obs_path }}/pr_filelist_mod.txt
             ${{ env.obs_path }}/update_file_detail.txt
+            ${{ env.obs_path }}/ut.sh
           path: ${{ steps.process_checkout.outputs.path }}
       -
         name: ut_acc
@@ -58,7 +59,7 @@ jobs:
           cd ${{ steps.process_checkout.outputs.path }}
           export ut_type=${{ inputs.ut_type }}
           export TARGET_BRANCH=${{ env.TARGET_BRANCH }}
-          bash scripts/ci/ut.sh ${ut_type}
+          bash ut.sh ${ut_type}
     if: "${{ default() }}"
     runs-on: [self-hosted, arch=x64, spec=xlarge]
     container:

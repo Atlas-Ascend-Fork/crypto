@@ -57,6 +57,7 @@ jobs:
             ${{ env.obs_path }}/pr_filelist.txt
             ${{ env.obs_path }}/pr_filelist_mod.txt
             ${{ env.obs_path }}/update_file_detail.txt
+            ${{ env.obs_path }}/compile.sh
           path: ${{ steps.process_checkout.outputs.path }}
       -
         name: compile
@@ -66,7 +67,7 @@ jobs:
           cd ${{ steps.process_checkout.outputs.path }}
           export task_name=${{ inputs.task_name }}
           export TARGET_BRANCH=${{ env.TARGET_BRANCH }}
-          bash scripts/ci/compile.sh
+          bash compile.sh
     if: "${{ default() }}"
     runs-on:
       - self-hosted
