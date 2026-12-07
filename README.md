@@ -31,6 +31,7 @@ crypto 是 [CANN](https://hiascend.com/software/cann)（Compute Architecture for
 - 面向批处理与设备驻留数据设计，Device Kernel 使用 Ascend C 实现。
 - [SM2](src/algorithms/signature/sm2/README.md) 提供批量签名、加解密与 Device 和 CPU 辅助两种验签入口。
 - 按数学引擎、密码原语、算法服务三层组织，下层能力可被多个算法族复用。
+- [SM4](src/primitives/sm4/README.md) 提供 ECB、CBC、CFB128、OFB、CTR 五种模式的设备批量加解密。认证由调用方负责。
 
 ## 📌版本配套
 

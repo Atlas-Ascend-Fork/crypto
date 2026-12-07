@@ -31,6 +31,7 @@ The project focuses on two scenarios that CPUs do not cover well: protecting dat
 - Designed for batch processing and device-resident data; Device Kernels are implemented in Ascend C.
 - [SM2](src/algorithms/signature/sm2/README_en.md) provides batch signing, encryption, and decryption, plus device and CPU-assisted verification.
 - Organized into three layers: mathematical engine, cryptographic primitives, and algorithm services. Lower-layer capabilities can be reused across algorithm families.
+- [SM4](src/primitives/sm4/README.md) provides device batch encryption and decryption in ECB, CBC, CFB128, OFB, and CTR modes. Authentication is the caller’s responsibility.
 
 ## 📌 Version Compatibility
 
