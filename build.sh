@@ -70,6 +70,40 @@ USAGE
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"; }
 
+# 校验整型选项参数（支持 1..2147483647 或 0..2147483647）并归一化前导零
+validate_int_range() {
+  local opt="$1"
+  local val="$2"
+  local min_val="$3"
+  case "${val}" in
+    '' | *[!0-9]*)
+      echo "无效整数参数 ${opt}: '${val}'" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+  local stripped="${val}"
+  while [ "${#stripped}" -gt 1 ] && [ "${stripped#0}" != "${stripped}" ]; do
+    stripped="${stripped#0}"
+  done
+  local overflow=0
+  if [ "${#stripped}" -gt 10 ]; then
+    overflow=1
+  elif [ "${#stripped}" -eq 10 ]; then
+    local head="${stripped%?}"
+    local tail="${stripped#${head}}"
+    if [ "${head}" -gt 214748364 ] || { [ "${head}" -eq 214748364 ] && [ "${tail}" -gt 7 ]; }; then
+      overflow=1
+    fi
+  fi
+  if [ "${overflow}" -ne 0 ] || [ "${stripped}" -lt "${min_val}" ]; then
+    echo "参数 ${opt} 超出合法范围（需为 ${min_val}..2147483647 的整数）: '${val}'" >&2
+    usage >&2
+    exit 1
+  fi
+  PARSED_INT="${stripped}"
+}
+
 # 显式组件选择必须完整有效；先验证全部条目，再开始构建，避免部分编译后误报成功。
 validate_components() {
   [ -z "${COMPONENTS}" ] && return 0
@@ -92,7 +126,18 @@ checkopts() {
       --opapi)          UT_LAYERS="${UT_LAYERS} op_api" ;;
       --opkernel)       UT_LAYERS="${UT_LAYERS} op_kernel" ;;
       --st)             ENABLE_TEST="TRUE"; UT_LAYERS="${UT_LAYERS} st" ;;
-      --ut_timeout=*)   UT_TIMEOUT="${1#*=}" ;;
+      --ut_timeout=*)
+        validate_int_range "--ut_timeout" "${1#*=}" 0
+        UT_TIMEOUT="${PARSED_INT}" ;;
+      --ut_timeout)
+        if [ $# -lt 2 ]; then
+          echo "选项 --ut_timeout 缺少参数" >&2
+          usage >&2
+          exit 1
+        fi
+        validate_int_range "--ut_timeout" "$2" 0
+        UT_TIMEOUT="${PARSED_INT}"
+        shift ;;
       --allow_empty)    ALLOW_EMPTY="TRUE" ;;
       --components=*)
         COMPONENTS="${1#*=}"
@@ -100,7 +145,18 @@ checkopts() {
           echo "组件列表不能为空" >&2
           exit 1
         fi ;;
-      -j*)              THREAD_NUM="${1#-j}" ;;
+      -j)
+        if [ $# -lt 2 ]; then
+          echo "选项 -j 缺少线程数参数" >&2
+          usage >&2
+          exit 1
+        fi
+        validate_int_range "-j" "$2" 1
+        THREAD_NUM="${PARSED_INT}"
+        shift ;;
+      -j*)
+        validate_int_range "-j" "${1#-j}" 1
+        THREAD_NUM="${PARSED_INT}" ;;
       -h|--help)        usage; exit 0 ;;
       *)                echo "未知选项: $1"; usage; exit 1 ;;
     esac
