@@ -99,6 +99,6 @@ OpenSSL 只链接到差分测试，生产库仅使用 ec256/uint256 及标准库
   另用固定种子 `0x534d3203` 生成 12 组随机点对和完整 256 位标量。
 
 新增 `op_kernel/ec256_device_internal.h` 设备标量基线，供 SM2 验签调用；
-其构建、设备限制及分层测试见 [NPU 验证说明](../../../tests/npu/README.md)。
+其构建、设备限制及分层测试见 [NPU 验证说明](../../algorithms/signature/sm2/tests/npu/README.md)。
 SM2、ZA、消息接口由上层 SM2 组件提供；稳定公共 ABI 尚未实现。
 CPU 正确性结果不代表设备实现已经验证。

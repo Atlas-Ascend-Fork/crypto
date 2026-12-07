@@ -22,7 +22,7 @@ cmake -S src/algorithms/signature/sm2 -B build/sm2-v3-host \
 cmake --build build/sm2-v3-host --parallel 3
 ctest --test-dir build/sm2-v3-host --parallel 3 --output-on-failure --no-tests=error
 cmake --install build/sm2-v3-host --prefix "$PWD/build/sm2-v3-install"
-cmake -S examples/sm2 -B build/sm2-v3-consumer -DCMAKE_PREFIX_PATH="$PWD/build/sm2-v3-install"
+cmake -S src/algorithms/signature/sm2/examples -B build/sm2-v3-consumer -DCMAKE_PREFIX_PATH="$PWD/build/sm2-v3-install"
 cmake --build build/sm2-v3-consumer --parallel 2
 ctest --test-dir build/sm2-v3-consumer --output-on-failure --no-tests=error
 ```
@@ -40,7 +40,7 @@ cmake -S src/algorithms/signature/sm2 -B build/sm2-v3-npu \
 cmake --build build/sm2-v3-npu --parallel 3
 ctest --test-dir build/sm2-v3-npu --parallel 1 --output-on-failure --no-tests=error
 cmake --install build/sm2-v3-npu --prefix "$PWD/build/sm2-v3-install-npu"
-cmake -S examples/sm2 -B build/sm2-v3-consumer-npu \
+cmake -S src/algorithms/signature/sm2/examples -B build/sm2-v3-consumer-npu \
   -DCMAKE_PREFIX_PATH="$PWD/build/sm2-v3-install-npu" -DSM2_EXAMPLE_NPU=ON
 cmake --build build/sm2-v3-consumer-npu --parallel 2
 ctest --test-dir build/sm2-v3-consumer-npu --parallel 1 --output-on-failure --no-tests=error

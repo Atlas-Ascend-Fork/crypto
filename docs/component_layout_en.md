@@ -27,6 +27,9 @@ in `include/cann_crypto/`. Ordinary Host sources use `.cpp`; existing Kernel `.c
 use CANN build rules, and new ASC translation units may use `.asc`. Moving files does not
 require changing compilation modes or merging implementation files.
 
+Store standalone public API examples in the component’s `examples/`. Build them using the installed interface.
+Keep independent C references in `tests/assets/reference/` and build them using libc without production code or CANN.
+
 SHAKE128 and SHAKE256 are two public interfaces within one `shake/` component. They retain
 separate kernel entries and tests while sharing the sponge implementation. NTT keeps its
 stage, buffer, modular-arithmetic and PQC implementations in separate files. Source-file

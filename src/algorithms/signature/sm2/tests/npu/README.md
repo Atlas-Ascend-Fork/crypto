@@ -12,7 +12,7 @@ Source the installed CANN environment first. CANN 9.0.0 with Bisheng and an A2
 does not establish compatibility with another NPU, compiler, or CANN version.
 
 ```sh
-cmake -S tests/npu -B build/npu -DCMAKE_BUILD_TYPE=Release -DCMAKE_ASC_RUN_MODE=npu
+cmake -S src/algorithms/signature/sm2/tests/npu -B build/npu -DCMAKE_BUILD_TYPE=Release -DCMAKE_ASC_RUN_MODE=npu
 cmake --build build/npu --parallel 4
 ctest --test-dir build/npu --verbose --no-tests=error
 ```
@@ -100,5 +100,5 @@ Use the component entry for the complete regression; the standalone entry
 here covers the internal integer, curve and verification layers.
 
 All device cases are serial CTest entries. See the component
-[build guide](../../src/algorithms/signature/sm2/docs/build.md) and
-[validation guide](../../src/algorithms/signature/sm2/docs/validation.md).
+[build guide](../../docs/build.md) and
+[validation guide](../../docs/validation.md).

@@ -97,5 +97,5 @@ Release 默认配置的一组测试通过。
 设备实现为标量正确性基线，不代表已有加速收益。独立设备测试、限制和复跑命令见
 [设备测试说明](tests/device/README.md)；默认 CPU 构建不要求安装 CANN。
 
-完整设备数学基线与 SM2 集成测试见 [NPU 分层验证说明](../../../tests/npu/README.md)。
+完整设备数学基线与 SM2 集成测试见 [NPU 分层验证说明](../../algorithms/signature/sm2/tests/npu/README.md)。
 原始加减法独立工程仍可用于最小内存/算术链路验证。

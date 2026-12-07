@@ -16,7 +16,7 @@
 
 Blob、Output、Results 三种描述符自身始终在 Host，其 data 所在位置按接口固定。签名/验签显式传 mode；加解密没有 mode，验签没有载荷输出参数。没有初始化/销毁、工作区/密钥句柄、后端旗标或旧 ABI 兼容别名。所有调用同步，调用者拥有 ACL、流和输入输出。字节整数大端、ID 显式、内部 limb 和向量布局不公开。
 
-[接口与 v2 迁移](docs/api.md) · [CPU 辅助边界](docs/dual-api.md) · [构建与复现](docs/build.md) · [安装后 C 示例](../../../../examples/sm2/README.md)
+[接口与 v2 迁移](docs/api.md) · [CPU 辅助边界](docs/dual-api.md) · [构建与复现](docs/build.md) · [安装后 C 示例](examples/README.md)
 
 `src/api/sm2.cpp` 共用容量/对齐/重叠检查，再生成库内的 BatchRequest 快照。这个内部对象不是公共兼容接口，也不把新记录扩成 224 字节 GM 缓冲。`primitives/sm2` 统一 ABI 偏移、状态、私钥调度、签名/KDF/加解密及设备 ZA；整数/曲线层和 SM3 内部核心继续复用。公开验签保持向量路径，秘密标量保持固定循环 Montgomery/点运算；本轮没有改写数学层。
 

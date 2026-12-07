@@ -8,8 +8,8 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "sm2_npu_internal.h"
-#include "../../src/algorithms/signature/sm2/tests/host/test_helpers.h"
-#include "../../src/algorithms/signature/sm2/tests/vectors/verify_vectors.h"
+#include "../host/test_helpers.h"
+#include "../vectors/verify_vectors.h"
 #include "acl/acl.h"
 #include "fixture_helpers.h"
 #include <algorithm>

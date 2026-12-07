@@ -103,10 +103,8 @@ crypto/
 │   ├── primitives/        # Cryptographic primitives: block ciphers, stream ciphers, permutations, and related building blocks
 │   └── algorithms/        # Algorithm services: organized by use, including hashing, encryption, and signing
 ├── torch_extension/       # Optional PyTorch integration, built separately using the native components
-├── reference/             # Pure C references, independent of CANN, used as correctness baselines for differential tests
 ├── tests/ut/              # Repository-level tests organized by common, op_api, op_host, and op_kernel
 ├── benchmarks/            # Benchmarks
-├── examples/              # Invocation examples
 ├── scripts/               # Test-vector retrieval, dependency checks, and other utility scripts
 ├── docs/                  # Design and interface documentation
 └── build.sh               # Unified build and test entry point

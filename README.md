@@ -103,10 +103,8 @@ crypto/
 │   ├── primitives/        # 密码原语：分组密码、流密码和置换等基础实现
 │   └── algorithms/        # 算法服务：按散列、加密、签名等用途组织
 ├── torch_extension/       # 可选 PyTorch 适配层，独立构建，复用原生组件
-├── reference/             # 纯 C 参考实现，零 CANN 依赖，差分测试的正确性基准
 ├── tests/ut/              # 仓库级用例，按 common / op_api / op_host / op_kernel 划分
 ├── benchmarks/            # 基准测试
-├── examples/              # 调用样例
 ├── scripts/               # 测试向量获取、依赖检查等辅助脚本
 ├── docs/                  # 设计与接口文档
 └── build.sh               # 构建与测试入口

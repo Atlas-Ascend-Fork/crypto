@@ -7,7 +7,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
-#include "../../../../../../tests/ut/common/sm2_openssl_oracle.h"
+#include "../assets/sm2_openssl_oracle.h"
 #include "test_helpers.h"
 #include <openssl/bn.h>
 #include <openssl/core_names.h>

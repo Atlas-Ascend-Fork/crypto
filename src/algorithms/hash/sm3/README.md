@@ -9,7 +9,7 @@ cmake -S src/algorithms/hash/sm3 -B build-sm3 -DCANN_BUILD_DEVICE=ON -DCANN_BUIL
 cmake --build build-sm3 --parallel
 ctest --test-dir build-sm3 --output-on-failure --no-tests=error
 cmake --install build-sm3 --prefix "$PWD/install-sm3"
-cmake -S examples/sm3 -B build-sm3-example -DCMAKE_PREFIX_PATH="$PWD/install-sm3"
+cmake -S src/algorithms/hash/sm3/examples -B build-sm3-example -DCMAKE_PREFIX_PATH="$PWD/install-sm3"
 cmake --build build-sm3-example
 ./build-sm3-example/sm3_consumer
 ```

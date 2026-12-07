@@ -12,7 +12,7 @@
 #include "../../sm2_internal.h"
 #include "../../../../../primitives/sm2/verify_status_map.h"
 #include "../vectors/verify_vectors.h"
-#include "../../../../../../tests/npu/vectors/message_fixtures.h"
+#include "../npu/vectors/message_fixtures.h"
 #include <algorithm>
 #include <array>
 #include <cstring>

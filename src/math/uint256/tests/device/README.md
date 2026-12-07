@@ -8,7 +8,7 @@ The implementation is a scalar correctness baseline with eight little-endian
 32-bit limbs. `Add` and `Subtract` return the low 256 bits and a carry/borrow.
 Output can alias either input. This minimal executable tests raw add/subtract
 only. The shared header also contains modular operations used by the full
-SM2 baseline; see [the complete NPU tests](../../../../../tests/npu/README.md).
+SM2 baseline; see [the complete NPU tests](../../../../algorithms/signature/sm2/tests/npu/README.md).
 
 The executable first checks a complete host/device memory round trip: eight
 blocks write distinct 32-byte regions; all 64 returned words must match.

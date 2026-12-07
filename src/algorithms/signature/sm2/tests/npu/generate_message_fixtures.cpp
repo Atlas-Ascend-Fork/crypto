@@ -10,7 +10,7 @@
 // Local generation requires OpenSSL 3; the resulting header contains only
 // public test data and can be checked on an NPU host without OpenSSL 3.
 #define main ExistingMessageOracleTests
-#include "../../src/algorithms/signature/sm2/tests/host/test_sm2_message_openssl.cpp"
+#include "../host/test_sm2_message_openssl.cpp"
 #undef main
 #include <iomanip>
 void PrintHex(const uint8_t* bytes, size_t length)

@@ -17,7 +17,7 @@ if(NOT CANN_BUILD_DEVICE)
 endif()
 
 if(NOT TARGET cann_crypto_sm3_reference)
-    add_subdirectory("${SM3_REPO_ROOT}/reference/sm3" "${CMAKE_CURRENT_BINARY_DIR}/reference")
+    add_subdirectory(assets/reference)
 endif()
 if(CANN_BUILD_DEVICE)
     add_executable(sm3_direct_device_test st/test_sm3_direct.cpp)
