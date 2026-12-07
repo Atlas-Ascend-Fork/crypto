@@ -4,7 +4,7 @@ English | [简体中文](README.md)
 
 Mathematical implementations shared by all algorithm families.
 
-Available component: [NTT](ntt/README_en.md).
+Available components: [NTT](ntt/README_en.md), [uint256](uint256/README.md), and [ec256](ec256/README.md).
 
 Scope:
 

@@ -1,0 +1,9 @@
+CANN_CRYPTO_SM2_3 {
+    global:
+        CannCryptoSm2VerifyDevice;
+        CannCryptoSm2VerifyCpuAssisted;
+        CannCryptoSm2SignBatchDevice;
+        CannCryptoSm2EncryptBatchDevice;
+        CannCryptoSm2DecryptBatchDevice;
+    local: *;
+};

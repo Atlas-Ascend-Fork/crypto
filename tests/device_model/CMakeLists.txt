@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+cmake_minimum_required(VERSION 3.16)
+project(cann_crypto_device_model LANGUAGES CXX)
+include(CTest)
+find_package(OpenSSL 3.0 REQUIRED COMPONENTS Crypto)
+set(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
+set(U "${ROOT}/src/math/uint256")
+set(E "${ROOT}/src/math/ec256")
+set(S "${ROOT}/src/algorithms/signature/sm2")
+set(H "${ROOT}/src/primitives/sm3")
+include("${ROOT}/cmake/CannCryptoSecureC.cmake")
+add_library(device_scalar_model STATIC model_bridge.cpp model_message_bridge.cpp "${H}/sm3_cpu.cpp")
+target_link_libraries(device_scalar_model PUBLIC CannCrypto::securec)
+target_compile_features(device_scalar_model PUBLIC cxx_std_17)
+target_compile_definitions(device_scalar_model PUBLIC CANN_CRYPTO_DEVICE_MODEL=1)
+target_include_directories(device_scalar_model PUBLIC "${U}" "${E}" "${S}" "${H}")
+foreach(group uint256 ec256 sm2_verify sm2_message)
+    if(group STREQUAL uint256)
+        set(SOURCE_ROOT "${U}")
+    elseif(group STREQUAL ec256)
+        set(SOURCE_ROOT "${E}")
+    else()
+        set(SOURCE_ROOT "${S}")
+    endif()
+    foreach(kind cpu openssl)
+        add_executable(model_${group}_${kind} "${SOURCE_ROOT}/tests/host/test_${group}_${kind}.cpp")
+        target_include_directories(model_${group}_${kind} PRIVATE "${ROOT}/src")
+        target_link_libraries(model_${group}_${kind} PRIVATE device_scalar_model OpenSSL::Crypto)
+        add_test(NAME model_${group}_${kind} COMMAND model_${group}_${kind})
+    endforeach()
+endforeach()
+add_executable(model_message_fixtures test_message_fixtures.cpp)
+target_link_libraries(model_message_fixtures PRIVATE device_scalar_model)
+add_test(NAME model_message_fixtures COMMAND model_message_fixtures)

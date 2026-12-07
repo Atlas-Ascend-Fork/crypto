@@ -1,0 +1,81 @@
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+add_executable(sm2_verify_cpu_test host/test_sm2_verify_cpu.cpp)
+add_executable(sm2_launch_policy_test host/test_sm2_launch_policy.cpp)
+target_compile_features(sm2_launch_policy_test PRIVATE cxx_std_17)
+target_include_directories(sm2_launch_policy_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
+add_test(NAME sm2_launch_policy COMMAND sm2_launch_policy_test)
+target_link_libraries(sm2_verify_cpu_test PRIVATE cann_crypto_sm2)
+add_test(NAME sm2_verify_cpu COMMAND sm2_verify_cpu_test)
+add_executable(sm2_message_cpu_test host/test_sm2_message_cpu.cpp)
+target_link_libraries(sm2_message_cpu_test PRIVATE cann_crypto_sm2)
+add_test(NAME sm2_message_cpu COMMAND sm2_message_cpu_test)
+option(CRYPTO_SM2_OPENSSL_TESTS "Run independent OpenSSL SM2 digest verification tests" OFF)
+option(CRYPTO_SM2_TABLE_TESTS "Check all generated G8 points with OpenSSL" OFF)
+if(CRYPTO_SM2_TABLE_TESTS)
+    find_package(OpenSSL 1.1.1 REQUIRED COMPONENTS Crypto)
+    add_executable(sm2_g8_table_test host/test_sm2_g8_table.cpp)
+    target_compile_features(sm2_g8_table_test PRIVATE cxx_std_17)
+    target_link_libraries(sm2_g8_table_test PRIVATE OpenSSL::Crypto)
+    add_test(NAME sm2_g8_table COMMAND sm2_g8_table_test)
+endif()
+if(CRYPTO_SM2_OPENSSL_TESTS)
+    find_package(OpenSSL 3.0 REQUIRED COMPONENTS Crypto)
+    add_executable(sm2_verify_openssl_test host/test_sm2_verify_openssl.cpp)
+    target_link_libraries(sm2_verify_openssl_test PRIVATE cann_crypto_sm2 OpenSSL::Crypto)
+    add_test(NAME sm2_verify_openssl COMMAND sm2_verify_openssl_test)
+    add_executable(sm2_message_openssl_test host/test_sm2_message_openssl.cpp)
+    target_link_libraries(sm2_message_openssl_test PRIVATE cann_crypto_sm2 OpenSSL::Crypto)
+    add_test(NAME sm2_message_openssl COMMAND sm2_message_openssl_test)
+endif()
+
+add_executable(sm2_api_test host/test_sm2_api.cpp)
+target_compile_features(sm2_api_test PRIVATE cxx_std_17)
+target_link_libraries(sm2_api_test PRIVATE CannCrypto::sm2)
+if(CANN_BUILD_DEVICE)
+    target_compile_definitions(sm2_api_test PRIVATE SM2_TEST_HAS_NPU=1)
+endif()
+add_test(NAME sm2_api COMMAND sm2_api_test)
+set_tests_properties(sm2_api PROPERTIES LABELS "host;sm2;api")
+
+# Every model entry uses the same production API and the real private/verify
+# cores. Model-only ACL transport is never added to the installed library.
+set(SM2_ENGINE_ROOT "${SM2_REPO_ROOT}/src/primitives/sm2")
+add_library(sm2_unified_model STATIC batch/model/backend.cpp model/backend.cpp
+    "${SM2_REPO_ROOT}/src/api/sm2.cpp" "${SM2_ENGINE_ROOT}/op_host/random.cpp"
+    "${SM2_ENGINE_ROOT}/op_host/device_runtime.cpp")
+target_compile_features(sm2_unified_model PUBLIC cxx_std_17)
+target_compile_definitions(sm2_unified_model PUBLIC SM2_BATCH_MODEL=1 PRIVATE
+    CANN_CRYPTO_SM2_HAS_NPU=1 CANN_CRYPTO_SM2_BUILDING=1 CANN_CRYPTO_DEVICE_MODEL=1 SM2_VECTOR_HOST_MODEL=1)
+target_link_libraries(sm2_unified_model PUBLIC CannCrypto::securec PRIVATE cann_crypto_sm2)
+target_include_directories(sm2_unified_model PUBLIC "${SM2_REPO_ROOT}/include" batch/model PRIVATE model)
+add_executable(sm2_dual_model st/test_sm2_dual.cpp)
+target_compile_features(sm2_dual_model PRIVATE cxx_std_17)
+target_compile_definitions(sm2_dual_model PRIVATE SM2_DUAL_HOST_MODEL=1)
+target_link_libraries(sm2_dual_model PRIVATE sm2_unified_model cann_crypto_sm2)
+add_test(NAME sm2_dual_model COMMAND sm2_dual_model)
+set_tests_properties(sm2_dual_model PROPERTIES LABELS "host;sm2;model" TIMEOUT 600)
+if(CANN_BUILD_DEVICE)
+    add_executable(sm2_dual_npu st/test_sm2_dual.cpp)
+    target_compile_features(sm2_dual_npu PRIVATE cxx_std_17)
+    find_package(Threads REQUIRED)
+    target_link_libraries(sm2_dual_npu PRIVATE CannCrypto::sm2 cann_crypto_sm2 Threads::Threads CannCrypto::securec)
+    cann_crypto_configure_sm2_device_target(sm2_dual_npu)
+    add_test(NAME sm2_dual_npu COMMAND sm2_dual_npu)
+    add_test(NAME sm2_dual_npu_concurrent COMMAND sm2_dual_npu --concurrent)
+    set_tests_properties(sm2_dual_npu_concurrent PROPERTIES LABELS device RUN_SERIAL TRUE TIMEOUT 600)
+    set_tests_properties(sm2_dual_npu PROPERTIES LABELS device RUN_SERIAL TRUE TIMEOUT 600)
+endif()
+
+if(CRYPTO_SM2_OPENSSL_TESTS OR CRYPTO_SM2_BATCH_OPENSSL_TESTS)
+    find_package(OpenSSL 1.1.1 REQUIRED COMPONENTS Crypto)
+    add_executable(sm2_hybrid_finish_test host/test_sm2_hybrid_finish.cpp)
+    target_compile_features(sm2_hybrid_finish_test PRIVATE cxx_std_17)
+    target_link_libraries(sm2_hybrid_finish_test PRIVATE cann_crypto_sm2 OpenSSL::Crypto)
+    add_test(NAME sm2_hybrid_finish COMMAND sm2_hybrid_finish_test)
+endif()

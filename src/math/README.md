@@ -4,7 +4,7 @@
 
 被所有算法族共享的数学实现。
 
-现有组件：[NTT](ntt/README.md)。
+现有组件：[NTT](ntt/README.md)、[uint256](uint256/README.md)、[ec256](ec256/README.md)。
 
 范围：
 

@@ -27,8 +27,9 @@ crypto is the cryptographic operator and algorithm library for [CANN](https://hi
 
 The project focuses on two scenarios that CPUs do not cover well: protecting data already resident on an NPU without moving it back to the host, and executing cryptographic workloads on an NPU when a CPU cannot handle the required scale.
 
-- The project plans to cover Chinese cryptographic algorithms (SM2, SM3, SM4, SM9, and ZUC) and widely used international algorithms (AES, ChaCha20, SHA-2/3, X25519, Ed25519, ML-KEM, and ML-DSA). This working tree includes AES, Keccak-f, SHAKE, NTT, and [SM3](src/algorithms/hash/sm3/README_en.md). SM3 provides a native device-resident Kernel direct-call API. For other algorithms, refer to the corresponding source and component documentation; they should not be treated as delivered capabilities.
+- The project plans to cover Chinese cryptographic algorithms (SM2, SM3, SM4, SM9, and ZUC) and widely used international algorithms (AES, ChaCha20, SHA-2/3, X25519, Ed25519, ML-KEM, and ML-DSA). This working tree includes AES, Keccak-f, SHAKE, NTT, and [SM3](src/algorithms/hash/sm3/README_en.md). SM3 provides a native device-resident Kernel direct-call API. Each component documents its supported operations.
 - Designed for batch processing and device-resident data; Device Kernels are implemented in Ascend C.
+- [SM2](src/algorithms/signature/sm2/README_en.md) provides batch signing, encryption, and decryption, plus device and CPU-assisted verification.
 - Organized into three layers: mathematical engine, cryptographic primitives, and algorithm services. Lower-layer capabilities can be reused across algorithm families.
 
 ## 📌 Version Compatibility
@@ -98,8 +99,8 @@ crypto/
 │   ├── api/               # C ABI implementation: boundary validation, handles, plan lifecycle, algorithm dispatch
 │   ├── core/              # Runtime: handles, streams, workspaces, dispatch, and key management
 │   ├── math/              # Mathematical engine: big integers, modular arithmetic, NTT/RNS, GF(2^k), bit-plane transposition
-│   ├── primitives/        # Cryptographic primitives: AES and Keccak-f implemented; SM4, ChaCha, GHASH, Poly1305, EC planned
-│   └── algorithms/        # Algorithm services: hash/shake and cipher/aice implemented; digest, AEAD, MAC, KDF, signature, KEM planned
+│   ├── primitives/        # Cryptographic primitives: block ciphers, stream ciphers, permutations, and related building blocks
+│   └── algorithms/        # Algorithm services: organized by use, including hashing, encryption, and signing
 ├── torch_extension/       # Optional PyTorch integration, built separately using the native components
 ├── reference/             # Pure C references, independent of CANN, used as correctness baselines for differential tests
 ├── tests/ut/              # Repository-level tests organized by common, op_api, op_host, and op_kernel

@@ -27,8 +27,9 @@ crypto 是 [CANN](https://hiascend.com/software/cann)（Compute Architecture for
 
 项目聚焦两类 CPU 难以覆盖的场景：让已位于 NPU 上的数据不必回到主机即可被保护，以及把 CPU 难以承担的密码计算放到 NPU 上完成。
 
-- 项目规划覆盖国密算法（SM2、SM3、SM4、SM9、ZUC）与国际主流算法（AES、ChaCha20、SHA-2/3、X25519、Ed25519、ML-KEM、ML-DSA）。当前工作树包含 AES、Keccak-f、SHAKE、NTT 和 [SM3](src/algorithms/hash/sm3/README.md) 组件；SM3 提供设备驻留的原生 Kernel 直调入口；其余算法仍应以对应源码与组件文档为准，不应视为已交付能力。
+- 项目规划覆盖国密算法（SM2、SM3、SM4、SM9、ZUC）与国际主流算法（AES、ChaCha20、SHA-2/3、X25519、Ed25519、ML-KEM、ML-DSA）。当前工作树包含 AES、Keccak-f、SHAKE、NTT 和 [SM3](src/algorithms/hash/sm3/README.md) 组件；SM3 提供设备驻留的原生 Kernel 直调入口。各组件的支持范围见对应文档。
 - 面向批处理与设备驻留数据设计，Device Kernel 使用 Ascend C 实现。
+- [SM2](src/algorithms/signature/sm2/README.md) 提供批量签名、加解密与 Device 和 CPU 辅助两种验签入口。
 - 按数学引擎、密码原语、算法服务三层组织，下层能力可被多个算法族复用。
 
 ## 📌版本配套
@@ -98,8 +99,8 @@ crypto/
 │   ├── api/               # C ABI 实现：边界校验、句柄与 plan 生命周期、算法分发
 │   ├── core/              # 运行时：handle / stream / workspace / 分发 / 密钥管理
 │   ├── math/              # 数学引擎：大数与模运算、NTT/RNS、GF(2^k)、位平面转置
-│   ├── primitives/        # 密码原语：已实现 AES、Keccak-f；SM4 / ChaCha / GHASH / Poly1305 / EC 规划中
-│   └── algorithms/        # 算法服务：已实现 hash/shake、cipher/aice；digest / aead / mac / kdf / signature / kem 规划中
+│   ├── primitives/        # 密码原语：分组密码、流密码和置换等基础实现
+│   └── algorithms/        # 算法服务：按散列、加密、签名等用途组织
 ├── torch_extension/       # 可选 PyTorch 适配层，独立构建，复用原生组件
 ├── reference/             # 纯 C 参考实现，零 CANN 依赖，差分测试的正确性基准
 ├── tests/ut/              # 仓库级用例，按 common / op_api / op_host / op_kernel 划分

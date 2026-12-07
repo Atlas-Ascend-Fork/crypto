@@ -11,6 +11,7 @@
 #ifndef CANN_CRYPTO_SM3_DEVICE_INTERNAL_H
 #define CANN_CRYPTO_SM3_DEVICE_INTERNAL_H
 #include "../../../common/device_qualifiers.h"
+#include "../../../common/device_erase.h"
 namespace cann_crypto::sm3::device {
 
 CANN_CRYPTO_DEVICE_INLINE uint32_t RotateLeft(uint32_t value, uint32_t bits) noexcept
@@ -43,13 +44,20 @@ CANN_CRYPTO_DEVICE_INLINE uint32_t Permutation1(uint32_t value) noexcept
 }
 
 // Internal byte-stream primitive; caller checks length and finalizes exactly once.
-struct Context {
+template <bool Sensitive = false>
+struct BasicContext {
     uint32_t state_[8];
     // Volatile byte accesses prevent CANN 9.0 Bisheng from folding the
     // serialization into an unsupported i64 bswap during AI Core lowering.
     volatile uint8_t buffer_[64];
     uint64_t length;
     uint32_t buffered;
+    CANN_CRYPTO_DEVICE_INLINE ~BasicContext() noexcept
+    {
+        if constexpr (Sensitive) {
+            cann_crypto::device::Erase(*this);
+        }
+    }
     CANN_CRYPTO_DEVICE_INLINE void Reset()
     {
         const uint32_t initial[8] = {0x7380166fU, 0x4914b2b9U, 0x172442d7U, 0xda8a0600U,
@@ -62,42 +70,11 @@ struct Context {
     CANN_CRYPTO_DEVICE_INLINE void Compress(const volatile uint8_t* block)
     {
         uint32_t words[68]{};
+        cann_crypto::device::EraseOnExit<decltype(words), Sensitive> eraseWords(words);
         for (size_t i = 0; i < 16; ++i) {
             words[i] = LoadBigEndian(block + 4 * i);
         }
-        for (size_t i = 16; i < 68; ++i) {
-            words[i] = Permutation1(words[i - 16] ^ words[i - 9] ^ RotateLeft(words[i - 3], 15)) ^
-                       RotateLeft(words[i - 13], 7) ^ words[i - 6];
-        }
-
-        uint32_t a = state_[0], b = state_[1], c = state_[2], d = state_[3];
-        uint32_t e = state_[4], f = state_[5], g = state_[6], h = state_[7];
-        for (uint32_t round = 0; round < 64; ++round) {
-            const uint32_t constant = round < 16 ? 0x79cc4519U : 0x7a879d8aU;
-            const uint32_t rotatedA = RotateLeft(a, 12);
-            const uint32_t sum1 = RotateLeft(rotatedA + e + RotateLeft(constant, round), 7);
-            const uint32_t sum2 = sum1 ^ rotatedA;
-            const uint32_t ff = round < 16 ? a ^ b ^ c : (a & b) | (a & c) | (b & c);
-            const uint32_t gg = round < 16 ? e ^ f ^ g : (e & f) | (~e & g);
-            const uint32_t nextA = ff + d + sum2 + (words[round] ^ words[round + 4]);
-            const uint32_t nextE = gg + h + sum1 + words[round];
-            d = c;
-            c = RotateLeft(b, 9);
-            b = a;
-            a = nextA;
-            h = g;
-            g = RotateLeft(f, 19);
-            f = e;
-            e = Permutation0(nextE);
-        }
-        state_[0] ^= a;
-        state_[1] ^= b;
-        state_[2] ^= c;
-        state_[3] ^= d;
-        state_[4] ^= e;
-        state_[5] ^= f;
-        state_[6] ^= g;
-        state_[7] ^= h;
+#include "../sm3_compress_words.inc"
     }
 
     CANN_CRYPTO_DEVICE_INLINE void Push(uint8_t value)
@@ -128,5 +105,6 @@ struct Context {
             StoreBigEndian(state_[i], output + 4 * i);
     }
 };
+using Context = BasicContext<false>;
 } // namespace cann_crypto::sm3::device
 #endif
