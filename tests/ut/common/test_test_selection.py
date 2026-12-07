@@ -79,6 +79,25 @@ def test_only_requested_scope_executes(project, arguments, expected):
     assert {p.stem for p in (project / "src/math/fixture").glob("*.ran")} == expected
 
 
+@pytest.mark.parametrize("python_case", [None, "test_device.py", "device_test.py"])
+def test_st_discovers_only_python_files_for_pytest(project, python_case):
+    component = project / "src/math/fixture"
+    tests = component / "tests"
+    shutil.rmtree(tests / "ut")
+    (tests / "test_device.cpp").touch()
+    if python_case:
+        (tests / python_case).write_text(
+            "from pathlib import Path\n"
+            "def test_python_device():\n"
+            "    Path(__file__).with_suffix('.ran').touch()\n"
+        )
+    result = run_tests(project, ["--st"])
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (component / "device.ran").is_file()
+    if python_case:
+        assert (tests / python_case).with_suffix(".ran").is_file()
+
+
 @pytest.mark.parametrize("extra_arguments", [[], ["--allow_empty"]])
 def test_removed_opgraph_option_is_rejected(project, extra_arguments):
     result = run_tests(project, ["-u", "--opgraph", *extra_arguments])

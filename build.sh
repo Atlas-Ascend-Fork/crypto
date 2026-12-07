@@ -242,8 +242,8 @@ build_component() {
   fi
 }
 
-has_tests() {
-  [ -d "$1" ] && [ -n "$(find "$1" \( -name 'test_*' -o -name '*_test.*' \) 2>/dev/null | head -1)" ]
+has_pytest_files() {
+  [ -d "$1" ] && [ -n "$(find "$1" -type f \( -name 'test_*.py' -o -name '*_test.py' \) -print -quit)" ]
 }
 
 build_package() {
@@ -277,7 +277,7 @@ build_ut() {
   # 不能靠「失败后去掉参数重跑」，那样会把真实的用例失败掩盖成通过。
   run_pytest() {
     local dir="$1" label="$2"
-    has_tests "${dir}" || return 0
+    has_pytest_files "${dir}" || return 0
     ran=$((ran + 1))
     log "测试 ${label}（pytest）"
     pytest "${dir}" -v ${PYTEST_TIMEOUT_ARG} || failed+=("${label}")
