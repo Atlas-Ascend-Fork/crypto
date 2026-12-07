@@ -24,9 +24,10 @@ extern "C" {
  * inputBytes must be <= 4,294,966,784. CTR additionally requires inputBytes > 0.
  * outputCapacity must be >= ceil(inputBytes / 512) * 512 for CTR, plus 16 for GCM.
  * The input is zero-padded internally; only inputBytes output bytes are valid
- * CTR ciphertext. GCM authenticates the padded plaintext and appends its tag
- * at the padded ciphertext length. Its currently supported nonempty lengths
- * are multiples of 2560 bytes, as required by the existing GHASH partitioning.
+ * ciphertext. GCM computes a standard GCM tag over exactly inputBytes of
+ * ciphertext and appends the tag at the padded ciphertext length
+ * (ceil(inputBytes / 512) * 512). Empty and arbitrary nonempty lengths are
+ * supported; the 512-byte alignment padding is not authenticated.
  * aad points to up to 32 Host bytes, and may be NULL when aadBytes is zero.
  * input may be NULL for empty GCM plaintext. On success the stream is complete.
  * Returns an ACL error code, including allocation/copy/synchronization errors.

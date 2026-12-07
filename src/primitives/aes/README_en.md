@@ -15,7 +15,7 @@ AES-128-CTR and AES-128-GCM use direct Kernel launches. The core shared library 
 
 The public header [`include/cann_crypto/aes.h`](../../../include/cann_crypto/aes.h) provides `CannCryptoAes128Ctr` and `CannCryptoAes128Gcm`. Input/output use contiguous device memory; the 176-byte expanded key, 12-byte nonce, and GCM AAD use Host memory. The caller owns the device and stream; input producers must have completed or be ordered on the same stream. Calls return ACL status codes and complete computation before returning success.
 
-Existing semantics are preserved: CTR output capacity is rounded to 512 bytes, with only the original message length being valid ciphertext. The GCM tag follows the padded ciphertext and authenticates the zero-padded message. GCM currently supports empty messages or nonempty multiples of 2560 bytes, and up to 32 AAD bytes. Tags for other lengths remain unsupported; the layout change does not modify GHASH. See the public header for complete bounds and output capacity requirements.
+CTR output capacity is rounded to 512 bytes, with only the original message length being valid ciphertext. GCM authenticates exactly the original message (standard GCM: the final partial block is zero-padded for GHASH and the length block uses the real message length) and writes the 16-byte tag at the 512-aligned ciphertext length. Empty and arbitrary nonempty message lengths are supported; the alignment padding is not authenticated. Existing lengths that were already 2560-byte multiples keep the same tag. AAD is limited to 32 bytes. See the public header for complete bounds and output capacity requirements.
 
 ## Build and validation
 

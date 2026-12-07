@@ -87,6 +87,7 @@ Aes128GcmTilingData MakeGcmTiling(
         std::copy_n(aad, aadBytes, tiling.aad);
     }
     tiling.aad_len = aadBytes;
+    tiling.messageLen = static_cast<uint32_t>(inputBytes);
     tiling.totalDataSize = static_cast<uint32_t>((inputBytes + ALIGN - 1) / ALIGN * ALIGN);
     tiling.numCores = 40;
     tiling.ghashCoreNum = 20;

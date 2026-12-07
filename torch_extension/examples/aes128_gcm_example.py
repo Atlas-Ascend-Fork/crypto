@@ -29,10 +29,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src/primitives/aes
 from aes_key_expansion import expand_key
 
 # Key, nonce and AAD reuse test case 4 of the GCM specification by McGrew and Viega.
-# The plaintext is 2560 bytes. aes_gcm pads the input to a multiple of 512 bytes and splits
-# GHASH across 20 cores; its tag is currently correct only when the padded block count is
-# divisible by 20, which holds for multiples of 2560 bytes. Expected values were computed
-# with both pycryptodome and pyca/cryptography.
+# The plaintext is 2560 bytes. aes_gcm pads the input to a multiple of 512 bytes
+# and computes standard GCM over the real message length. Expected values were
+# computed with both pycryptodome and pyca/cryptography.
 KEY = bytes.fromhex("feffe9928665731c6d6a8f9467308308")
 NONCE = bytes.fromhex("cafebabefacedbaddecaf888")
 AAD = bytes.fromhex("feedfacedeadbeeffeedfacedeadbeefabaddad2")

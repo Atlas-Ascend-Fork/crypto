@@ -182,10 +182,19 @@ void TestGcmStagesAndMetadata(TestData& data)
     }
     Reset();
     Check(data.Gcm() == ACL_SUCCESS && launches == std::vector<int>({1, 2, 3, 4}));
-    Check(gcmTiling.totalDataSize == 2560 && gcmTiling.numCores == 40 && gcmTiling.ghashCoreNum == 20);
+    Check(
+        gcmTiling.totalDataSize == 2560 && gcmTiling.messageLen == 2560 && gcmTiling.numCores == 40 &&
+        gcmTiling.ghashCoreNum == 20);
     Check(std::memcmp(gcmTiling.rd_key, data.key.data(), data.key.size()) == 0);
     Check(std::memcmp(gcmTiling.nonce, data.nonce.data(), data.nonce.size()) == 0);
     Check(gcmTiling.aad_len == 32 && std::memcmp(gcmTiling.aad, data.aad.data(), data.aad.size()) == 0);
+
+    Reset();
+    Check(
+        CannCryptoAes128Gcm(
+            data.input.data(), 17, data.output.data(), 528, data.key.data(), data.nonce.data(), data.aad.data(), 15,
+            expectedStream) == ACL_SUCCESS);
+    Check(gcmTiling.messageLen == 17 && gcmTiling.totalDataSize == 512 && gcmTiling.aad_len == 15);
 }
 
 void TestAllocationAndCopyFailures(TestData& data)
@@ -210,7 +219,7 @@ void TestEmptyAndInvalidInputs(TestData& data)
         CannCryptoAes128Gcm(
             nullptr, 0, data.output.data(), 16, data.key.data(), data.nonce.data(), nullptr, 0, expectedStream) ==
         ACL_SUCCESS);
-    Check(gcmTiling.totalDataSize == 0 && gcmTiling.aad_len == 0);
+    Check(gcmTiling.totalDataSize == 0 && gcmTiling.messageLen == 0 && gcmTiling.aad_len == 0);
     Reset();
     Check(
         CannCryptoAes128Ctr(nullptr, 0, data.output.data(), 512, data.key.data(), data.nonce.data(), expectedStream) ==

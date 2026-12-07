@@ -15,6 +15,7 @@ import ctypes as ct
 import logging
 from pathlib import Path
 import sys
+from typing import NamedTuple
 
 from Crypto.Cipher import AES
 
@@ -48,12 +49,17 @@ def configure_acl():
     return acl
 
 
-def run_case(acl, library, stream, case):
-    mode, length, aad_length = case
-    plaintext = bytes(index % 251 for index in range(length))
-    key = bytes(range(16))
-    nonce = bytes(range(12))
-    aad = bytes(range(aad_length))
+class AesVector(NamedTuple):
+    key: bytes
+    nonce: bytes
+    plaintext: bytes
+    aad: bytes
+    ciphertext: bytes
+    tag: bytes
+
+
+def check_device_output(acl, library, stream, mode, vector):
+    length = len(vector.plaintext)
     aligned = (length + 511) // 512 * 512
     output_size = aligned + (16 if mode == "gcm" else 0)
     input_device, output_device = ct.c_void_p(), ct.c_void_p()
@@ -61,35 +67,61 @@ def run_case(acl, library, stream, case):
     try:
         check(acl.aclrtMalloc(ct.byref(output_device), output_size + 32, 0))
         check(acl.aclrtMemset(output_device, output_size + 32, 0xA5, output_size + 32))
-        host_input = ct.create_string_buffer(plaintext)
+        host_input = ct.create_string_buffer(vector.plaintext)
         if length:
             check(acl.aclrtMemcpy(input_device, length, host_input, length, 1))
-        host_key = ct.create_string_buffer(expand_key(key))
-        host_nonce = ct.create_string_buffer(nonce)
+        host_key = ct.create_string_buffer(expand_key(vector.key))
+        host_nonce = ct.create_string_buffer(vector.nonce)
         if mode == "ctr":
             check(library.CannCryptoAes128Ctr(input_device, length, output_device, output_size,
                                              host_key, host_nonce, stream))
-            expected = AES.new(key, AES.MODE_CTR, nonce=nonce, initial_value=1).encrypt(plaintext)
         else:
-            host_aad = ct.create_string_buffer(aad)
+            host_aad = ct.create_string_buffer(vector.aad)
             check(library.CannCryptoAes128Gcm(input_device, length, output_device, output_size,
-                                             host_key, host_nonce, host_aad, len(aad), stream))
-            reference = AES.new(key, AES.MODE_GCM, nonce=nonce)
-            reference.update(aad)
-            ciphertext, tag = reference.encrypt_and_digest(plaintext + bytes(aligned - length))
-            expected = ciphertext + tag
+                                             host_key, host_nonce, host_aad, len(vector.aad), stream))
         host_output = ct.create_string_buffer(output_size + 32)
         check(acl.aclrtMemcpy(host_output, len(host_output), output_device, len(host_output), 2))
         actual = host_output.raw
-        if actual[:len(expected)] != expected:
-            raise AssertionError(f"{mode} ciphertext/tag mismatch: length={length}, AAD={aad_length}")
+        if actual[:length] != vector.ciphertext:
+            raise AssertionError(f"{mode} ciphertext mismatch: length={length}, AAD={len(vector.aad)}")
+        if actual[aligned:output_size] != vector.tag:
+            raise AssertionError(f"{mode} tag mismatch: length={length}, AAD={len(vector.aad)}")
         if actual[output_size:] != bytes([0xA5]) * 32:
             raise AssertionError(f"{mode} wrote beyond the output buffer")
-        logging.info("PASS %s bytes=%d aad=%d", mode, length, aad_length)
+        logging.info("PASS %s bytes=%d aad=%d", mode, length, len(vector.aad))
     finally:
         if output_device.value:
             check(acl.aclrtFree(output_device))
         check(acl.aclrtFree(input_device))
+
+
+def run_case(acl, library, stream, case):
+    mode, length, aad_length = case
+    plaintext = bytes(index % 251 for index in range(length))
+    key = bytes(range(16))
+    nonce = bytes(range(12))
+    aad = bytes(range(1, aad_length + 1))
+    if mode == "ctr":
+        ciphertext = AES.new(key, AES.MODE_CTR, nonce=nonce, initial_value=1).encrypt(plaintext)
+        tag = b""
+    else:
+        reference = AES.new(key, AES.MODE_GCM, nonce=nonce)
+        reference.update(aad)
+        ciphertext, tag = reference.encrypt_and_digest(plaintext)
+    vector = AesVector(key, nonce, plaintext, aad, ciphertext, tag)
+    check_device_output(acl, library, stream, mode, vector)
+
+
+def run_gcm_known_answer(acl, library, stream):
+    vector = AesVector(
+        key=bytes.fromhex("fe0121f42e599f88ff02a985403e19bb"),
+        nonce=bytes.fromhex("3bb9eb7724cbe1943d43de21"),
+        plaintext=bytes.fromhex("fd331ca8646091c29f21e5f0a1"),
+        aad=bytes.fromhex("2662d895035b6519f3510eae0faa3900ad23cfdf"),
+        ciphertext=bytes.fromhex("59fe29b07b0de8d869efbbd9b4"),
+        tag=bytes.fromhex("d24c3e9c1c73c0af1097e26061c857de"),
+    )
+    check_device_output(acl, library, stream, "gcm", vector)
 
 
 def main():
@@ -115,10 +147,18 @@ def main():
                        1025, 2048, 4096, 8192, 10000, 20000, 50000, 100000]
         for length in ctr_lengths:
             run_case(acl, library, stream, ("ctr", length, 0))
-        for length in [0, 2560, 20480, 40960, 61440, 737280]:
+        gcm_lengths = [0, 1, 15, 16, 17, 31, 32, 33, 511, 512, 513, 2559, 2560,
+                       2561, 20480, 40960, 61440, 737280]
+        for length in gcm_lengths:
             for aad_length in [0, 16, 32]:
                 run_case(acl, library, stream, ("gcm", length, aad_length))
-        logging.info("AES_NATIVE_ST_RESULT=PASS cases=38")
+        # Include partial AAD blocks and one message whose per-core shard exceeds UB.
+        extra_gcm_cases = [(17, 1), (511, 15), (513, 17), (2561, 31), (4 * 1024 * 1024 + 1, 17)]
+        for length, aad_length in extra_gcm_cases:
+            run_case(acl, library, stream, ("gcm", length, aad_length))
+        run_gcm_known_answer(acl, library, stream)
+        logging.info("AES_NATIVE_ST_RESULT=PASS cases=%d",
+                     len(ctr_lengths) + len(gcm_lengths) * 3 + len(extra_gcm_cases) + 1)
     finally:
         if stream.value:
             check(acl.aclrtDestroyStream(stream))

@@ -49,15 +49,15 @@ def _aes128_gcm_reference(
 
 
 def test_aes128gcm_meta_rejects_length_past_kernel_limit():
-    """Do not wrap a valid 20 KiB multiple into the uint32 kernel field."""
-    maximum = 20480 * 209715
+    """Verify the exact boundary for the 512-byte-aligned kernel metadata."""
+    maximum = (1 << 32) - 512
     key = torch.empty((176,), dtype=torch.uint8, device="meta")
     nonce = torch.empty((12,), dtype=torch.uint8, device="meta")
     aad = torch.empty((0,), dtype=torch.uint8, device="meta")
     maximum_input = torch.empty((maximum,), dtype=torch.uint8, device="meta")
     assert torch.ops.ascend_ops.aes_gcm(maximum_input, key, nonce, aad).numel() == maximum + 16
 
-    too_large = torch.empty((20480 * 209716,), dtype=torch.uint8, device="meta")
+    too_large = torch.empty((maximum + 1,), dtype=torch.uint8, device="meta")
     with pytest.raises(RuntimeError, match="maximum representable"):
         torch.ops.ascend_ops.aes_gcm(too_large, key, nonce, aad)
 
@@ -93,7 +93,19 @@ def test_aes128gcm_empty_plaintext(aad_length, expected_tag):
 
 
 PLAINTEXT_LENGTHS = [
+    1,
+    15,
+    16,
+    17,
+    31,
+    32,
+    33,
+    511,
+    512,
+    513,
+    2559,
     2560,
+    2561,
     20480,
     40960,
     61440,

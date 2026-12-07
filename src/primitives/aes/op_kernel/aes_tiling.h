@@ -23,6 +23,7 @@ struct Aes128GcmTilingData {
     uint32_t rd_key[44];
     uint8_t nonce[12];
     uint32_t totalDataSize;
+    uint32_t messageLen;
     uint32_t aad_len;
     uint8_t aad[32];
     uint32_t numCores;
