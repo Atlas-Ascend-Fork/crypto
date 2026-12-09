@@ -21,3 +21,5 @@ Blob、Output、Results 三种描述符自身始终在 Host，其 data 所在位
 `src/api/sm2.cpp` 共用容量/对齐/重叠检查，再生成库内的 BatchRequest 快照。这个内部对象不是公共兼容接口，也不把新记录扩成 224 字节 GM 缓冲。`primitives/sm2` 统一 ABI 偏移、状态、私钥调度、签名/KDF/加解密及设备 ZA；整数/曲线层和 SM3 内部核心继续复用。公开验签保持向量路径，秘密标量保持固定循环 Montgomery/点运算；本轮没有改写数学层。
 
 组件入口仍在 signature/sm2，cipher/sm2 仅转接同一组件。原生密钥生成、密钥交换和 Cube+RNS 不在范围。
+
+在本组件目录运行 `python3 scripts/generate_sm2_g8_table.py` 可校验 G4 和 G8 共用的固定基点表。加上 `--write` 可重新生成 `op_host/g8_data/` 下的表文件。

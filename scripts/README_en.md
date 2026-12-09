@@ -2,9 +2,7 @@
 
 English | [简体中文](README.md)
 
-Scripts supporting builds, test-vector retrieval, code checks, and related workflows.
-
-- **`ci/`**: the build script `compile.sh`, unit-test script `ut.sh`, and NPU smoke-test script `smoke.sh` invoked by the gate pipeline. These are reviewed by the SIG and will move to `.gitcode/scripts/` once stable.
+Repository-wide CI scripts live in [.gitcode/scripts](../.gitcode/scripts/). Each component keeps its own scripts in its `scripts/` directory.
 
 Planned scripts:
 

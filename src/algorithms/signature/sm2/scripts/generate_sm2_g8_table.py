@@ -98,8 +98,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--write', action='store_true', help='explicitly regenerate public data fragments')
     args = parser.parse_args()
-    root = Path(__file__).resolve().parents[1]
-    folder = root / 'src/algorithms/signature/sm2/op_host/g8_data'
+    folder = Path(__file__).resolve().parents[1] / 'op_host/g8_data'
     words = generate()
     if len(words) != WINDOWS * WINDOW_WORDS:
         raise ValueError('table size')
