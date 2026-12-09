@@ -144,11 +144,24 @@ CipherPackets<CannCryptoSm2EncryptInput> MakeEncryptPackets(const CipherFixture&
     return packets;
 }
 
+Bytes MakeValidCiphertext(EVP_PKEY* key, const Bytes& plaintext)
+{
+    // Older OpenSSL versions can produce an all-zero SM2 KDF mask. In raw
+    // C1 || C3 || C2 format this leaves the entire C2 equal to the plaintext.
+    for (unsigned attempt = 0; attempt < 16; ++attempt) {
+        auto raw = FromDer(Crypt(key, plaintext, true));
+        Check(raw.size() == 97 + plaintext.size(), "reference ciphertext length");
+        if (!std::equal(plaintext.begin(), plaintext.end(), raw.begin() + 97))
+            return raw;
+    }
+    throw std::runtime_error("reference encryption repeatedly produced a zero KDF mask");
+}
+
 std::vector<Bytes> MakeCiphertextRows(const CipherFixture& fixture)
 {
     std::vector<Bytes> cipher(CIPHER_COUNT);
     for (size_t i = 0; i < CIPHER_COUNT; ++i)
-        cipher[i] = FromDer(Crypt(fixture.keys[i].get(), fixture.messages[i], true));
+        cipher[i] = MakeValidCiphertext(fixture.keys[i].get(), fixture.messages[i]);
     cipher[4][0] = 2;
     cipher[5][65] ^= 1;
     cipher[6].back() ^= 1;
