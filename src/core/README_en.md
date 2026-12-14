@@ -2,14 +2,4 @@
 
 English | [简体中文](README.md)
 
-The control plane shared by all algorithm families.
-
-Responsibilities:
-
-- Handles, streams, workspaces, and plan caching.
-- SoC and implementation-path registration and dispatch.
-- Key object management: import, device-resident caching, usage restrictions, and zeroization on destruction.
-- Resource quotas for coexistence with AI workloads: stream priorities and core budgets.
-- Error codes, logging, common parameter validation, and memory zeroization.
-
-Constraint: no dependencies on specific algorithms.
+[byte_ranges.h](byte_ranges.h) provides algorithm-independent validation helpers. `MakeRange` constructs a half-open byte range from a pointer and length, checking for null pointers and address overflow. `Overlaps` detects overlap between two nonempty ranges. `AllZero` checks whether every word in a fixed-length array of 64-bit integers is zero.

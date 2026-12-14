@@ -6,11 +6,11 @@
 
 - `ascend_ops/`：Python 导入入口。
 - `csrc/`：Tensor 连续化、设备 guard、当前 NPU stream、Meta 和 `TORCH_LIBRARY` 注册。CTR/GCM 共用 `aes_binding.cpp`；绑定文件较多时再按算子拆分子目录。
-- `tests/ctr/`、`tests/gcm/`：原有 35 项 PyTorch 接口及设备回归。
+- `tests/ctr/`、`tests/gcm/`：PyTorch 接口及设备回归测试。
 - `tests/ut/`：依赖 Torch 和 OpenSSL 开发头文件的 AAD Host 适配测试。
 - `examples/`：原有 CTR/GCM Python 调用样例。
 
-`import ascend_ops` 后仍使用 `torch.ops.ascend_ops.aes128ctr(input, key, nonce)` 和 `torch.ops.ascend_ops.aes_gcm(input, key, nonce, aad)`。输入输出布局及已知 GCM 长度约束保持；进入原生核心前刷新 Torch 任务队列，计算完成后返回，临时 Tensor 和 ACL 缓冲区不会提前释放。
+`import ascend_ops` 后仍使用 `torch.ops.ascend_ops.aes128ctr(input, key, nonce)` 和 `torch.ops.ascend_ops.aes_gcm(input, key, nonce, aad)`。GCM 支持 0 至 4,294,966,784 字节的输入和最多 32 字节的 AAD。16 字节标签位于密文长度向上对齐到 512 字节的偏移处。适配层在进入原生核心前刷新 Torch 任务队列，计算完成后返回，临时 Tensor 和 ACL 缓冲区不会提前释放。
 
 ## 构建与验证
 
@@ -18,7 +18,7 @@
 
 ```bash
 cd torch_extension
-python3 -m pip install -r requirements.txt
+python3 -m pip install -r requirements.txt pycryptodome
 python3 setup.py bdist_wheel
 python3 -m pip install dist/*.whl --force-reinstall --no-deps
 python3 -m pytest tests/ctr tests/gcm -v

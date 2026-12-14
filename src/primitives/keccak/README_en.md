@@ -1,4 +1,4 @@
-# KeccakF1600Tensor
+# Keccak-f[1600]
 
 English | [简体中文](README.md)
 

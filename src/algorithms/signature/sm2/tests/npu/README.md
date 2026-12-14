@@ -14,7 +14,7 @@ does not establish compatibility with another NPU, compiler, or CANN version.
 ```sh
 cmake -S src/algorithms/signature/sm2/tests/npu -B build/npu -DCMAKE_BUILD_TYPE=Release -DCMAKE_ASC_RUN_MODE=npu
 cmake --build build/npu --parallel 4
-ctest --test-dir build/npu --verbose --no-tests=error
+cmake -E chdir build/npu ctest --verbose --no-tests=error
 ```
 
 The SM2 component provides `-DCANN_BUILD_DEVICE=ON` and integrates the public

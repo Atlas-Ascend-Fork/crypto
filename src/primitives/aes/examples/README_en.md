@@ -2,7 +2,7 @@
 
 English | [简体中文](README.md)
 
-This C++ example calls the public C API for empty-message AES-128-GCM and checks the known 16-byte tag for an all-zero key and nonce. It does not require PyTorch. GCM accepts arbitrary message lengths; AAD is limited to 32 bytes.
+This C++ example calls the public C API for empty-message AES-128-GCM and checks the known 16-byte tag for an all-zero key and nonce. It does not require PyTorch. GCM accepts messages of 0 to 4,294,966,784 bytes and up to 32 bytes of AAD.
 
 ```bash
 # From the repository root, after loading the CANN environment.

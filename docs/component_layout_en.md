@@ -22,13 +22,11 @@ src/.../<component>/
 └── README_en.md
 ```
 
-Create directories only when their implementation exists. Public native interfaces reside
-in `include/cann_crypto/`. Ordinary Host sources use `.cpp`; existing Kernel `.cpp` files
+Create directories only when their implementation exists. The [public headers](../include/cann_crypto/) define the C ABI covered by the compatibility guarantee. Each component header specifies its descriptor layout and initialization requirements. Ordinary Host sources use `.cpp`; existing Kernel `.cpp` files
 use CANN build rules, and new ASC translation units may use `.asc`. Moving files does not
 require changing compilation modes or merging implementation files.
 
 Store standalone public API examples in the component’s `examples/`. Build them using the installed interface.
-Keep independent C references in `tests/assets/reference/` and build them using libc without production code or CANN.
 
 SHAKE128 and SHAKE256 are two public interfaces within one `shake/` component. They retain
 separate kernel entries and tests while sharing the sponge implementation. NTT keeps its

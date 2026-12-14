@@ -59,7 +59,7 @@
 cmake -S src/math/uint256 -B build/uint256-default \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/uint256-default --parallel 4
-ctest --test-dir build/uint256-default --output-on-failure --no-tests=error
+cmake -E chdir build/uint256-default ctest --output-on-failure --no-tests=error
 ```
 
 独立 OpenSSL 差分默认关闭，显式开启后要求 OpenSSL 1.1.1 或更新版本：
@@ -69,7 +69,7 @@ cmake -S src/math/uint256 -B build/uint256-cpu \
   -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON \
   -DCRYPTO_UINT256_OPENSSL_TESTS=ON
 cmake --build build/uint256-cpu --parallel 4
-ctest --test-dir build/uint256-cpu --output-on-failure --no-tests=error
+cmake -E chdir build/uint256-cpu ctest --output-on-failure --no-tests=error
 ```
 
 macOS Homebrew 环境可额外指定 `-DOPENSSL_ROOT_DIR=/opt/homebrew/opt/openssl@3`。

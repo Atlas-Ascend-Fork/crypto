@@ -2,14 +2,4 @@
 
 简体中文 | [English](README_en.md)
 
-所有算法族共用的控制面。
-
-职责：
-
-- Handle / Stream / workspace / plan 缓存。
-- SoC 与实现路径的注册和分发。
-- 密钥对象管理：导入、device 常驻缓存、usage 限制、销毁清零。
-- 与 AI 负载共存的资源配额：stream 优先级、core 预算。
-- 错误码、日志、公共参数校验、内存清零。
-
-约束：不依赖任何具体算法。
+[byte_ranges.h](byte_ranges.h) 提供与算法无关的校验函数。`MakeRange` 从地址和长度构造半开字节区间，检查空指针和地址溢出。`Overlaps` 检查两个非空区间是否重叠。`AllZero` 检查固定长度的 64 位字数组是否全为零。

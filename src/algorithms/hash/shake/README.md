@@ -1,4 +1,4 @@
-# Shake128Tensor / Shake256Tensor
+# SHAKE128 / SHAKE256
 
 简体中文 | [English](README_en.md)
 

@@ -7,7 +7,7 @@
 ```bash
 cmake -S src/algorithms/hash/sm3 -B build-sm3 -DCANN_BUILD_DEVICE=ON -DCANN_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build-sm3 --parallel
-ctest --test-dir build-sm3 --output-on-failure --no-tests=error
+cmake -E chdir build-sm3 ctest --output-on-failure --no-tests=error
 cmake --install build-sm3 --prefix "$PWD/install-sm3"
 cmake -S src/algorithms/hash/sm3/examples -B build-sm3-example -DCMAKE_PREFIX_PATH="$PWD/install-sm3"
 cmake --build build-sm3-example

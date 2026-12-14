@@ -12,12 +12,12 @@ cd src/primitives/aes
 
 ## Host Build and Tests
 
-Host UT requires only a C++17 compiler and CMake; CANN is not needed:
+Host UT requires a C compiler, a C++17 compiler, and CMake; CANN is not needed:
 
 ```bash
 cmake -S . -B build/host -DCANN_BUILD_DEVICE=OFF -DCANN_BUILD_TESTS=ON
 cmake --build build/host --parallel
-ctest --test-dir build/host -L host --output-on-failure
+cmake -E chdir build/host ctest -L host --output-on-failure
 ```
 
 ## A2 Device Build and Tests
@@ -33,11 +33,11 @@ cmake -S . -B build/device \
   -DCANN_BUILD_DEVICE=ON \
   -DCANN_BUILD_TESTS=ON \
   -DASCEND_CANN_PACKAGE_PATH="$ASCEND_HOME_PATH" \
-  -DASCEND_COMPUTE_UNIT=ascend910b \
+  -DNPU_ARCH=dav-2201 \
   -DPython3_EXECUTABLE="$(command -v python3)" \
   -DCANN_DEVICE_ID=0 &&
 cmake --build build/device --parallel 8 &&
-ctest --test-dir build/device -L device --output-on-failure --no-tests=error
+cmake -E chdir build/device ctest -L device --output-on-failure --no-tests=error
 ```
 
 `CANN_DEVICE_ID` selects the test device. The build produces `build/device/libcann_crypto_aes.so`.

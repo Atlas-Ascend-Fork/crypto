@@ -2,10 +2,6 @@
 
 English | [简体中文](README.md)
 
-Algorithm kernel implementations: AES, SM4, Keccak-f, ChaCha, GHASH, Poly1305, EC point operations, etc.
+[AES](aes/README_en.md), [SM4](sm4/README.md), and [Keccak-f](keccak/README_en.md) expose native C interfaces. [SM2](sm2/README_en.md) and [SM3](sm3/README.md) provide internal implementations for higher-level services.
 
-Constraints:
-
-- These primitives do not provide complete security services on their own (for example, GHASH alone is not a MAC), so they are not exposed to end users by default.
-- Do not implement mathematical operations; place them in `../math/` when needed.
-- Algorithm families must not depend on one another through this directory.
+Shared mathematical operations belong in [math](../math/README_en.md). Algorithm families must not depend on one another through this directory.

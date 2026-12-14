@@ -56,14 +56,14 @@ Host 分别检查设备任务是否提交成功以及流同步结果。提交失
 cmake -S src/primitives/sm4 -B build/sm4-host \
   -DCANN_BUILD_DEVICE=OFF -DCANN_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build/sm4-host --parallel 3
-ctest --test-dir build/sm4-host -V --no-tests=error
+cmake -E chdir build/sm4-host ctest -V --no-tests=error
 
 source /path/to/cann/set_env.sh
 cmake -S src/primitives/sm4 -B build/sm4-npu \
   -DCANN_BUILD_DEVICE=ON -DCANN_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release \
   -DASCEND_COMPUTE_UNIT=ascend910b -DCMAKE_ASC_RUN_MODE=npu
 cmake --build build/sm4-npu --parallel 3
-ctest --test-dir build/sm4-npu -V --no-tests=error
+cmake -E chdir build/sm4-npu ctest -V --no-tests=error
 cmake --install build/sm4-npu --prefix "$PWD/install/sm4"
 ```
 

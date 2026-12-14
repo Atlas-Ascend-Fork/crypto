@@ -28,7 +28,7 @@ cmake -S . -B build/device \
   -DPython3_EXECUTABLE="$(command -v python3)" \
   -DCANN_DEVICE_ID=0 &&
 cmake --build build/device --parallel 8 &&
-ctest --test-dir build/device --output-on-failure --no-tests=error
+cmake -E chdir build/device ctest --output-on-failure --no-tests=error
 ```
 
 The device library is `build/device/libcann_crypto_keccak.so`. Device tests include a direct-launch example and a comparison against an independent reference implementation.
@@ -59,7 +59,7 @@ cmake -S . -B build/host \
   -DCANN_BUILD_TESTS=ON \
   -DCANN_BUILD_CPU_DEBUG_TESTS=OFF &&
 cmake --build build/host --parallel 8 &&
-ctest --test-dir build/host --output-on-failure --no-tests=error
+cmake -E chdir build/host ctest --output-on-failure --no-tests=error
 ```
 
 ## CPU Simulation of Kernel Unit Tests
@@ -78,7 +78,7 @@ cmake -S . -B build/kernel-ut \
   -DCANN_CPU_DEBUG_SOC=Ascend910B1 \
   -DCANN_KERNEL_UT_TIMEOUT=1800 &&
 cmake --build build/kernel-ut --parallel 8 &&
-ctest --test-dir build/kernel-ut -L kernel_ut --output-on-failure --no-tests=error
+cmake -E chdir build/kernel-ut ctest -L kernel_ut --output-on-failure --no-tests=error
 ```
 
 CPU simulation uses the selected SoC model, independently of the NPU model installed in the server.

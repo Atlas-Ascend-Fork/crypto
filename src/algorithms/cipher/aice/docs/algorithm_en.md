@@ -60,7 +60,7 @@ The following table lists the explicit buffer allocation per AIV in KB, where 1 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | inputQueue_ | 8 | 16 | 32 | 8 | 16 | 32 |
 | outputQueue_ | 8 | 16 | 32 | 8 | 16 | 32 |
-| keyQueue_ + ivQueue_ | 0.0625 | 0.0625 | 0.0625 | 0.0625 | 0.0625 | 0.0625 |
+| `keyQueue_` + `ivQueue_` | 0.0625 | 0.0625 | 0.0625 | 0.0625 | 0.0625 | 0.0625 |
 | tmpBuffer_ | 4 | 8 | 16 | 5.5 | 11 | 22 |
 | calcBuffer_ | 9.25 | 18.5 | 37 | 18.5 | 37 | 74 |
 | stateBuffer_ | 18.5 | 37 | 74 | 18.5 | 37 | 74 |

@@ -8,7 +8,7 @@ For security, do not run commands as `root` or another administrator account. Fo
 
 ## File Permissions
 
-- Set a `umask` of at least `0027` on the host and in containers so newly created directories have permissions no broader than `750` and new files no broader than `640` by default.
+- Set the process `umask` to `0027` or a mask that blocks additional permission bits, such as `0077`, on the host and in containers so newly created directories have permissions no broader than `750` and new files no broader than `640` by default.
 - Apply appropriate access controls to sensitive material such as personal data, business assets, source files, and files saved during operator development. For installation directories and shared input data, refer to [Appendix A](#a-recommended-maximum-permissions-for-files-and-directories).
 - Operators may cache compiled files in a `kernel_meta_*` directory under the runtime directory to speed up later calls. Control access to these generated files as appropriate.
 - **Apply stricter permissions to keys, key components, private keys, certificates, and ciphertext files:** no broader than `700` for directories, `600` for files, and `500` for encryption/decryption scripts. See Appendix A.
@@ -29,7 +29,7 @@ This project implements cryptographic algorithms and operators. Consider the fol
 
 - **The Ascend NPU is not a key-protection boundary.** Keys exist in plaintext in device memory and on-chip buffers while in use. This project does not provide a secure enclave or hardware key isolation. Applications requiring keys never to appear in plaintext need an external protection design.
 - **Threat model.** The project provides algorithm-level correctness for remote and data-plane attackers. It does not claim protection against malicious processes on the same device, attackers with device-debugging access, physical attacks, or power and electromagnetic side channels.
-- **Scope of constant-time behavior.** Implementations involving keys avoid key-dependent branches and memory addresses. This project does not claim resistance to microarchitectural timing side channels; do not assume that it is safe in a multi-tenant environment on that basis.
+- **Scope of constant-time behavior.** Paths that handle secret data should avoid secret-dependent branches and memory accesses. See each component’s documented scope. For example, the [ec256 CPU reference](src/math/ec256/README.md) uses variable-time arithmetic. Current tests do not establish resistance to microarchitectural timing side channels.
 - **Randomness source.** The device does not provide a true random number generator. Callers must seed deterministic random number generators from a trusted host-side entropy source. Weak seeds directly make keys predictable.
 - **Algorithm status.** Algorithms differ in maturity; see the status in the corresponding directory's `README.md`. Passing known-answer tests (KATs) or differential tests does not mean an implementation has any form of cryptographic module certification.
 - Report security issues involving cryptographic implementations through the [vulnerability handling process](#vulnerability-handling) below. Do not disclose details in public Issues.
@@ -41,8 +41,6 @@ The following public addresses appear in the project's source:
 | Type | Open-Source Code Address | File | Public IP/URL/Domain/Email/Archive Address | Purpose |
 | :---: | :---: | --- | --- | --- |
 | Dependency | Not applicable | `torch_extension/requirements.txt` | https://download.pytorch.org/whl/cpu | Additional pip index for installing CPU PyTorch as a test comparison dependency |
-| In-house | Not applicable | `src/primitives/keccak/cmake/ascend/cmake/util/ascendc_gen_options.py` | http://www.apache.org/licenses/LICENSE-2.0 | Retained Apache-2.0 license URL from the Ascend C operator project template |
-| In-house | Not applicable | `src/primitives/keccak/cmake/ascend/cmake/util/parse_ini_to_json.py` | http://www.apache.org/licenses/LICENSE-2.0 | Retained Apache-2.0 license URL from the Ascend C operator project template |
 
 ---
 

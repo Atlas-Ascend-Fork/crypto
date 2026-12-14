@@ -55,7 +55,7 @@ Add the proposal to the SIG agenda and join a crypto SIG meeting for review.
 
 - [Agenda and minutes](https://etherpad-cann.meeting.osinfra.cn/p/sig-crypto)
 - [Meeting link](https://meeting.osinfra.cn/cann/)
-- Regular meeting: 16:00–17:30 Beijing time on the first Thursday of each month.
+- See the [SIG meeting schedule](https://gitcode.com/cann/community/blob/master/CANN/sigs/crypto/README.md) for the current meeting time.
 
 For an urgent requirement, request an ad hoc SIG meeting: add the request to the agenda and email a [maintainer](https://gitcode.com/cann/community/blob/master/CANN/sigs/crypto/README.md) with “Request for an ad hoc SIG agenda item” and the topic in the subject line.
 
@@ -127,14 +127,7 @@ If a file is based on a template or third-party code with another license notice
 
 ### 1.5 CI Gate
 
-Comment `/compile` on the PR to start the gate, then address its results. Current checks include:
-
-- Code compilation.
-- Static checks (CodeCheck, CodeCheck_style, precommit).
-- Open-source compliance scans (SCA, Antipoison).
-- PR checks (empty files, binary files, etc.).
-
-The gate has a 15-minute time limit. Device-independent repository-level tests under `tests/ut/common/`, `tests/ut/op_api/`, and `tests/ut/op_host/` belong in the gate; the `tests/ut/op_kernel/` layer requires Ascend hardware, so its full matrix and performance regressions belong in daily builds.
+Comment `/compile` on the PR to start the [repository pipeline](.gitcode/workflows/crypto-actions.yml). It configures CodeCheck, x86 compilation, Markdown checks, and Host unit tests. The [UT script](.gitcode/scripts/ut.sh) runs `build.sh -u --ophost` for code changes. See the [test guide](tests/README_en.md) to run repository regressions, CPU kernel simulation, and device tests separately.
 
 ### 1.6 Committer Review
 

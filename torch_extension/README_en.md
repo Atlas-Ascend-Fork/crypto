@@ -6,11 +6,11 @@ This top-level directory provides optional PyTorch adapters with a separate buil
 
 - `ascend_ops/`: Python import entry point.
 - `csrc/`: Tensor materialization, device guards, the current NPU stream, Meta implementations, and `TORCH_LIBRARY` registration. CTR/GCM share `aes_binding.cpp`; add per-operator subdirectories when there are enough binding files to need them.
-- `tests/ctr/`, `tests/gcm/`: the original 35 PyTorch interface and device regression cases.
+- `tests/ctr/`, `tests/gcm/`: PyTorch interface and device regression tests.
 - `tests/ut/`: AAD Host adapter tests requiring Torch and OpenSSL development headers.
 - `examples/`: existing CTR/GCM Python invocation examples.
 
-After `import ascend_ops`, continue calling `torch.ops.ascend_ops.aes128ctr(input, key, nonce)` and `torch.ops.ascend_ops.aes_gcm(input, key, nonce, aad)`. Input/output layouts and the known GCM length constraints remain unchanged. The adapter flushes the Torch task queue before entering the native core and returns after computation, keeping temporary Tensors and ACL buffers alive until completion.
+After `import ascend_ops`, continue calling `torch.ops.ascend_ops.aes128ctr(input, key, nonce)` and `torch.ops.ascend_ops.aes_gcm(input, key, nonce, aad)`. GCM accepts messages of 0 to 4,294,966,784 bytes and up to 32 bytes of AAD. Its 16-byte tag begins at the ciphertext length rounded up to a multiple of 512 bytes. The adapter flushes the Torch task queue before entering the native core and returns after computation, keeping temporary Tensors and ACL buffers alive until completion.
 
 ## Build and validation
 
@@ -18,7 +18,7 @@ Load the CANN environment and install matching PyTorch and torch_npu versions, t
 
 ```bash
 cd torch_extension
-python3 -m pip install -r requirements.txt
+python3 -m pip install -r requirements.txt pycryptodome
 python3 setup.py bdist_wheel
 python3 -m pip install dist/*.whl --force-reinstall --no-deps
 python3 -m pytest tests/ctr tests/gcm -v

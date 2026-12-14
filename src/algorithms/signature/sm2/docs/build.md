@@ -20,11 +20,11 @@ cmake -S src/algorithms/signature/sm2 -B build/sm2-v3-host \
   -DCRYPTO_SM2_BATCH_OPENSSL_TESTS=ON -DCRYPTO_SM2_OPENSSL_TESTS=ON \
   -DCRYPTO_EC256_OPENSSL_TESTS=ON -DCRYPTO_UINT256_OPENSSL_TESTS=ON
 cmake --build build/sm2-v3-host --parallel 3
-ctest --test-dir build/sm2-v3-host --parallel 3 --output-on-failure --no-tests=error
+cmake -E chdir build/sm2-v3-host ctest --parallel 3 --output-on-failure --no-tests=error
 cmake --install build/sm2-v3-host --prefix "$PWD/build/sm2-v3-install"
 cmake -S src/algorithms/signature/sm2/examples -B build/sm2-v3-consumer -DCMAKE_PREFIX_PATH="$PWD/build/sm2-v3-install"
 cmake --build build/sm2-v3-consumer --parallel 2
-ctest --test-dir build/sm2-v3-consumer --output-on-failure --no-tests=error
+cmake -E chdir build/sm2-v3-consumer ctest --output-on-failure --no-tests=error
 ```
 
 完整 Host 配置需要 OpenSSL 3；独立 sign/cipher/core/batch-inverse oracle 可用 ≥1.1.1。本轮实际为 AppleClang 21、OpenSSL 3.6.4。ASan/UBSan 构建使用 `-fsanitize=address,undefined -fno-omit-frame-pointer`，结果见验证说明。生产构建 tests=OFF 不要求 OpenSSL。
@@ -38,12 +38,12 @@ cmake -S src/algorithms/signature/sm2 -B build/sm2-v3-npu \
   -DCRYPTO_SM2_BATCH_OPENSSL_TESTS=ON \
   -DASCEND_COMPUTE_UNIT=ascend910b -DCMAKE_ASC_RUN_MODE=npu
 cmake --build build/sm2-v3-npu --parallel 3
-ctest --test-dir build/sm2-v3-npu --parallel 1 --output-on-failure --no-tests=error
+cmake -E chdir build/sm2-v3-npu ctest --parallel 1 --output-on-failure --no-tests=error
 cmake --install build/sm2-v3-npu --prefix "$PWD/build/sm2-v3-install-npu"
 cmake -S src/algorithms/signature/sm2/examples -B build/sm2-v3-consumer-npu \
   -DCMAKE_PREFIX_PATH="$PWD/build/sm2-v3-install-npu" -DSM2_EXAMPLE_NPU=ON
 cmake --build build/sm2-v3-consumer-npu --parallel 2
-ctest --test-dir build/sm2-v3-consumer-npu --parallel 1 --output-on-failure --no-tests=error
+cmake -E chdir build/sm2-v3-consumer-npu ctest --parallel 1 --output-on-failure --no-tests=error
 ```
 
 SDK 查找/910B 配置复用 CannCryptoAscend.cmake，平台为小端 64-bit。物理设备可见性按实际容器配置，不能照抄旧物理卡号。原生数学测试注册在同一组件 CTest。另行检查五符号导出、SONAME 3、ASC 注册/调用和安装后真实五入口互操作。性能计时须分列公开 API、应用端到端、CPU 辅助与独立 kernel；历史结果见验证说明。

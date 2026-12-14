@@ -36,7 +36,7 @@ repository root:
 cmake -S src/math/uint256/tests/device -B build/uint256-device \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_ASC_RUN_MODE=npu
 cmake --build build/uint256-device --parallel 4
-ctest --test-dir build/uint256-device --verbose --no-tests=error
+cmake -E chdir build/uint256-device ctest --verbose --no-tests=error
 ```
 
 `ASCEND_TOOLKIT_HOME` must point to the CANN toolkit. The test uses logical

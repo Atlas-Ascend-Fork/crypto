@@ -22,8 +22,8 @@ python3 aes128_gcm_example.py 1    # Specify the device ID
 
 ## Usage Notes
 
-- The key parameter contains the 176-byte expanded key for 11 rounds, rather than the original 16-byte key.
+- The key parameter contains all 11 round keys (176 bytes) expanded from the original 16-byte key.
 - The nonce is 12 bytes. The CTR counter starts at 1, and the GCM encryption counter starts at 2, as specified by the standards.
-- Output length is padded to a multiple of 512 bytes. The first `len(plaintext)` bytes of the CTR output are the ciphertext; GCM appends a 16-byte tag after the padded ciphertext.
-- GCM authenticates the real message length (standard GCM): the final partial block is zero-padded for GHASH and the length block uses the real bit length. Empty and arbitrary nonempty lengths are supported; messages whose length was already a multiple of 2560 bytes keep the same tag.
+- In both modes the first `len(plaintext)` output bytes contain the ciphertext. CTR rounds the output capacity up to a multiple of 512 bytes. GCM writes an additional 16-byte tag at that aligned offset.
+- GCM authenticates the real message length (standard GCM): the final partial block is zero-padded for GHASH and the length block uses the real bit length. The supported message length is 0 to 4,294,966,784 bytes.
 - GCM supports up to 32 bytes of AAD.

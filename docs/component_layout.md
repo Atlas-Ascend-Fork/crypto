@@ -21,12 +21,11 @@ src/.../<组件>/
 └── README_en.md
 ```
 
-只有存在相应实现时才创建目录。公共原生接口放在 `include/cann_crypto/`。
+只有存在相应实现时才创建目录。[公共头文件](../include/cann_crypto/)定义对外承诺兼容的 C ABI，各组件的头文件说明描述符布局与初始化要求。
 普通 Host 源码使用 `.cpp`；现有 Kernel `.cpp` 通过 CANN 构建规则编译，
 新 ASC 编译单元可以使用 `.asc`。目录迁移不要求改变编译模式或合并实现文件。
 
-使用公开接口的独立样例放在组件的 `examples/`，用安装后的接口编译。独立纯 C 参考实现放在
-组件的 `tests/assets/reference/`，仅依赖 libc，在无 CANN 环境下独立编译。
+使用公开接口的独立样例放在组件的 `examples/`，用安装后的接口编译。
 
 SHAKE128 与 SHAKE256 是同一 `shake/` 组件中的两个公开接口，保留各自的
 Kernel 入口与测试，复用海绵计算实现。NTT 的阶段、缓冲区、模运算和 PQC

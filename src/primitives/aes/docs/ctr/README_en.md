@@ -23,14 +23,14 @@ $$
 | Parameter | Input / Output / Attribute | Description | Data Type | Format |
 | --- | --- | --- | --- | --- |
 | input | Input | Plaintext input for AES-128-CTR encryption. | UINT8 | ND |
-| key | Input | Pre-expanded AES-128 round keys: 176 bytes for 11 rounds (44 uint32_t values). | UINT8 | ND |
+| key | Input | Pre-expanded AES-128 round keys: 11 keys of 16 bytes each, including the initial round key (176 bytes total). | UINT8 | ND |
 | nonce | Input | 12-byte nonce (IV) used to construct the initial CTR counter value. | UINT8 | ND |
-| output | Output | Ciphertext output of AES-128-CTR encryption, with its length rounded up to a multiple of 512 bytes. | UINT8 | ND |
+| output | Output | The first `len(input)` bytes contain the ciphertext. Output capacity is rounded up to a multiple of 512 bytes. | UINT8 | ND |
 
 ## Constraints
 
 1. The `input` length must be greater than 0 and no more than 4,294,966,784 bytes so that the length, rounded up to a multiple of 512 bytes, fits in the 32-bit device metadata.
-2. The `key` input must contain at least 176 bytes, including all 11 rounds of expanded AES round keys.
+2. The `key` input must contain at least 176 bytes, including all 11 round keys.
 3. The `nonce` input must contain at least 12 bytes.
 
 ## Contributions

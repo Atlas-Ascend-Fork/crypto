@@ -16,8 +16,7 @@
 - 所有坐标必须在 `[0,p)`，不自动约减输入坐标。其他无穷远点编码会被拒绝。
 - 点构造不隐含校验；`IsOnCurve` 及运算入口负责验证。
 
-群运算允许无穷远点，它是单位元。此规则不等于公钥有效性规则；后续 SM2 公钥接口
-还需要拒绝无穷远点并落实其验证要求。本组件不提供外部公钥格式解析。
+群运算允许无穷远点，它是单位元。此规则不等于公钥有效性规则；SM2 验证公钥时还须拒绝无穷远点。本组件不提供外部公钥格式解析。
 
 ## 已实现接口
 
@@ -68,7 +67,7 @@
 cmake -S src/math/ec256 -B build/ec256-default \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 cmake --build build/ec256-default --parallel 4
-ctest --test-dir build/ec256-default --output-on-failure --no-tests=error
+cmake -E chdir build/ec256-default ctest --output-on-failure --no-tests=error
 ```
 
 独立构建自动包含 uint256 依赖与其基础测试。
@@ -80,7 +79,7 @@ cmake -S src/math/ec256 -B build/ec256-cpu \
   -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON \
   -DCRYPTO_EC256_OPENSSL_TESTS=ON
 cmake --build build/ec256-cpu --parallel 4
-ctest --test-dir build/ec256-cpu --output-on-failure --no-tests=error
+cmake -E chdir build/ec256-cpu ctest --output-on-failure --no-tests=error
 ```
 
 macOS Homebrew 可额外指定 `-DOPENSSL_ROOT_DIR=/opt/homebrew/opt/openssl@3`。
@@ -100,5 +99,5 @@ OpenSSL 只链接到差分测试，生产库仅使用 ec256/uint256 及标准库
 
 新增 `op_kernel/ec256_device_internal.h` 设备标量基线，供 SM2 验签调用；
 其构建、设备限制及分层测试见 [NPU 验证说明](../../algorithms/signature/sm2/tests/npu/README.md)。
-SM2、ZA、消息接口由上层 SM2 组件提供；稳定公共 ABI 尚未实现。
+SM2、ZA、消息接口由上层 SM2 组件提供；ec256 本身仅提供内部接口。
 CPU 正确性结果不代表设备实现已经验证。

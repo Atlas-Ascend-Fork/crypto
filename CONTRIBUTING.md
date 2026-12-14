@@ -55,7 +55,7 @@
 
 - [会议议题与纪要](https://etherpad-cann.meeting.osinfra.cn/p/sig-crypto)
 - [会议链接](https://meeting.osinfra.cn/cann/)
-- 例会时间：每月第一周周四 16:00–17:30（北京时间）
+- 例会时间与调整见 [SIG 社区运作说明](https://gitcode.com/cann/community/blob/master/CANN/sigs/crypto/README.md)。
 
 需求紧急时可申请临时 SIG 会议：先在议题页填写申请，再发邮件给 [maintainer](https://gitcode.com/cann/community/blob/master/CANN/sigs/crypto/README.md)，主题注明「申请临时 SIG 议题」及议题内容。
 
@@ -102,7 +102,7 @@ ${component}                          # 组件名，如 chacha20_poly1305
 
 新建源文件须添加：
 
-```
+```text
 Copyright (c) <年份> Huawei Technologies Co., Ltd.
 Licensed under CANN Open Software License Agreement Version 2.0.
 ```
@@ -127,14 +127,7 @@ Licensed under CANN Open Software License Agreement Version 2.0.
 
 ### 5. CI 门禁
 
-在 PR 中评论 `/compile` 触发门禁，并根据结果修改。当前门禁包含：
-
-- 代码编译
-- 静态检查（CodeCheck、CodeCheck_style、precommit）
-- 开源合规扫描（SCA、Antipoison）
-- PR 检查（空文件、二进制文件等）
-
-门禁执行时间限制为 15 分钟。因此 `tests/ut/common/`、`tests/ut/op_api/` 和 `tests/ut/op_host/` 下无需昇腾设备的仓库级用例放入门禁，`tests/ut/op_kernel/` 下需要真实设备的完整矩阵与性能回归放入每日构建。
+在 PR 中评论 `/compile` 触发[仓内流水线](.gitcode/workflows/crypto-actions.yml)。当前配置包含 CodeCheck、x86 编译、Markdown 检查和 Host 单元测试。涉及代码改动时，[UT 脚本](.gitcode/scripts/ut.sh)执行 `build.sh -u --ophost`。仓库级回归、CPU Kernel 仿真和设备测试的独立入口见[测试说明](tests/README.md)。
 
 ### 6. Committer 检视
 

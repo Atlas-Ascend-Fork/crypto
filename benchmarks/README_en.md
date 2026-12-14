@@ -8,7 +8,7 @@ Required dimensions:
 - **Message length sweep**: short and long messages often lead to opposite conclusions.
 - **Every SoC and every dispatch path**: testing only the default path is insufficient.
 
-## Organization
+## Planned directories
 
 - `micro/`: individual operators or primitives.
 - `end_to_end/`: complete scenarios.

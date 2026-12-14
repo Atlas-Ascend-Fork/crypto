@@ -2,9 +2,9 @@
 
 English | [简体中文](README.md)
 
-Complete cryptographic services, organized by algorithm family: `digest` / `aead` / `cipher` / `mac` / `kdf` / `signature` / `key_exchange` / `kem`.
+Current families are `hash/` (SHAKE and SM3), `cipher/` (AICE and the SM2 encryption documentation), and `signature/` (the SM2 service implementation).
 
-Each algorithm directory follows the CANN operator repository layout:
+New algorithms can use the following CANN operator layout as needed:
 
 ```text
 <alg>/

@@ -12,12 +12,12 @@ cd src/primitives/aes
 
 ## Host 构建及测试
 
-Host UT 仅需 C++17 编译器与 CMake，无需 CANN：
+Host UT 需要 C 编译器、C++17 编译器及 CMake，无需 CANN：
 
 ```bash
 cmake -S . -B build/host -DCANN_BUILD_DEVICE=OFF -DCANN_BUILD_TESTS=ON
 cmake --build build/host --parallel
-ctest --test-dir build/host -L host --output-on-failure
+cmake -E chdir build/host ctest -L host --output-on-failure
 ```
 
 ## A2 设备构建及测试
@@ -33,11 +33,11 @@ cmake -S . -B build/device \
   -DCANN_BUILD_DEVICE=ON \
   -DCANN_BUILD_TESTS=ON \
   -DASCEND_CANN_PACKAGE_PATH="$ASCEND_HOME_PATH" \
-  -DASCEND_COMPUTE_UNIT=ascend910b \
+  -DNPU_ARCH=dav-2201 \
   -DPython3_EXECUTABLE="$(command -v python3)" \
   -DCANN_DEVICE_ID=0 &&
 cmake --build build/device --parallel 8 &&
-ctest --test-dir build/device -L device --output-on-failure --no-tests=error
+cmake -E chdir build/device ctest -L device --output-on-failure --no-tests=error
 ```
 
 `CANN_DEVICE_ID` 可选择测试设备。生成的设备库为 `build/device/libcann_crypto_aes.so`。

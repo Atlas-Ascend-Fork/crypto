@@ -55,6 +55,6 @@ MESSAGE 和加解密要求 Blob 描述符；size=0 时 data 可 NULL。DIGEST �
 3. v2 digest 移至 input.digest；idOffset/idLength 移至 input.message.id；消息切片移至 input.message.message；加解密切片移至 plaintext/ciphertext。
 4. bytes/blobBytes 移至 Blob；output/outputBytes/outputStride 移至 Output；results/resultCapacity 移至 Results。验签移除 output，cipher 移除 mode。
 5. structSize/version/request.reserved 不再填写；count 转 uint32_t 前检查上限。旧运行时版本拒绝由新包/动态库版本隔离替代。
-6. 原始签名、密文及 Result 格式保持。应用清理自己的私钥/明文缓冲，库只清理所拥有的 nonce 暂存。
+6. 原始签名、密文及 Result 格式保持。应用负责清理自己的私钥和明文缓冲；库清理自身持有的 nonce 及其他敏感临时数据，具体范围见[验证说明](validation.md)。
 
 [纯 C 示例](../examples/sm2.c) 演示五入口；应用自有 DeviceCall 只做搬运，不属于安装 API。性能工具须重新适配 v3 后才能测量；本版没有性能数据。

@@ -2,9 +2,9 @@
 
 简体中文 | [English](README_en.md)
 
-语义完整的密码服务，按算法族分目录：`digest` / `aead` / `cipher` / `mac` / `kdf` / `signature` / `key_exchange` / `kem`。
+现有服务按算法族分布在 `hash/`（SHAKE、SM3）、`cipher/`（AICE、SM2 加解密说明）和 `signature/`（SM2 服务实现）。
 
-每个算法目录的组织方式与 CANN 算子仓保持一致：
+新增算法可按需采用以下 CANN 算子目录结构：
 
 ```text
 <alg>/
