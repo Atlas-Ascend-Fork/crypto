@@ -14,14 +14,15 @@ source /usr/local/Ascend/ascend-toolkit/set_env.sh
 export ASCEND_COMPUTE_UNIT=ascend910b
 # Ascend 950 使用 ascend950
 bash build.sh --components=algorithms/cipher/aice --pkg
+AICE_BUILD="build/pkg-device-${ASCEND_COMPUTE_UNIT}/algorithms/cipher/aice"
 ```
 
-默认使用 Release 构建，产物位于 `src/algorithms/cipher/aice/build/`：
+默认使用 Release 构建，产物位于 `$AICE_BUILD/`：
 
 | 产物 | 用途 |
 | --- | --- |
-| libcann_crypto_aice.so | AICE 共享库 |
-| aice_example | 加解密调用示例 |
+| src/algorithms/cipher/aice/libcann_crypto_aice.so | AICE 共享库 |
+| src/algorithms/cipher/aice/aice_example | 加解密调用示例 |
 | bench/aice_bench | 加密性能测试程序 |
 
 两个目标都编译 `device_dav2201.h`，由目标架构选择相应算术实现。
@@ -32,7 +33,7 @@ bash build.sh --components=algorithms/cipher/aice --pkg
 参数为 ACL 逻辑设备号，默认 0：
 
 ```bash
-./src/algorithms/cipher/aice/build/aice_example 0
+"$AICE_BUILD/src/algorithms/cipher/aice/aice_example" 0
 ```
 
 成功时输出 `AICE_EXAMPLE=PASS`。源码见 [aice_example.cpp](../examples/aice_example.cpp)。
@@ -51,14 +52,14 @@ bash build.sh --components=algorithms/cipher/aice -u --ophost
 bash build.sh --components=algorithms/cipher/aice --st
 ```
 
-Host 构建目录为 `src/algorithms/cipher/aice/build/host`。
-设备测试构建目录为 `src/algorithms/cipher/aice/build/device-${ASCEND_COMPUTE_UNIT}`。
+Host 构建目录为 `build/host/algorithms/cipher/aice`。
+设备测试构建目录为 `build/device-${ASCEND_COMPUTE_UNIT}/algorithms/cipher/aice`。
 `--st` 执行功能自验证、CPU 交叉测试、尾块测试和设备 KAT，测试内容见[测试事项](../tests/README.md)。
 
 完成设备测试构建后，可单独执行一项或运行冒烟测试：
 
 ```bash
-AICE_TEST_BUILD="src/algorithms/cipher/aice/build/device-${ASCEND_COMPUTE_UNIT}"
+AICE_TEST_BUILD="build/device-${ASCEND_COMPUTE_UNIT}/algorithms/cipher/aice"
 cmake -E chdir "$AICE_TEST_BUILD" ctest -R '^aice_cross$' --output-on-failure
 cmake -E chdir "$AICE_TEST_BUILD" ctest -R '^aice_device_kat$' --output-on-failure
 "$AICE_TEST_BUILD/bin/test_aice_device" --self-test --smoke
@@ -71,7 +72,7 @@ cmake -E chdir "$AICE_TEST_BUILD" ctest -R '^aice_device_kat$' --output-on-failu
 构建后直接运行默认尺寸矩阵：
 
 ```bash
-./src/algorithms/cipher/aice/build/bench/aice_bench
+"$AICE_BUILD/bench/aice_bench"
 ```
 
 默认 batch=512、dim=1、warmup=3、iterations=10，依次测试
@@ -80,7 +81,7 @@ cmake -E chdir "$AICE_TEST_BUILD" ctest -R '^aice_device_kat$' --output-on-failu
 指定尺寸和运行参数：
 
 ```bash
-./src/algorithms/cipher/aice/build/bench/aice_bench \
+"$AICE_BUILD/bench/aice_bench" \
   --size-bytes=1048576 --batch=512 --dim=1 --warmup=3 --iterations=100
 ```
 

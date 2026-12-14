@@ -18,8 +18,17 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture
-def project(tmp_path):
+def project(tmp_path, clean_sdk_environment):
     shutil.copy2(ROOT / "build.sh", tmp_path / "build.sh")
+    # The fixture exercises runner dispatch without an Ascend compiler or device.
+    (tmp_path / "CMakeLists.txt").write_text(
+        "cmake_minimum_required(VERSION 3.16)\n"
+        "project(test_runner NONE)\n"
+        "enable_testing()\n"
+        "foreach(component IN LISTS CANN_CRYPTO_COMPONENTS)\n"
+        "  add_subdirectory(src/${component})\n"
+        "endforeach()\n"
+    )
     component = tmp_path / "src/math/fixture"
     (component / "tests/ut/op_kernel").mkdir(parents=True)
     (component / "tests/CMakeLists.txt").touch()
@@ -46,10 +55,11 @@ if(CANN_BUILD_DEVICE)
 endif()
 ''')
     (component / "case.py").write_text('''
+import os
 from pathlib import Path
 import sys
 root = Path(__file__).parent
-(root / (sys.argv[1] + ".ran")).touch()
+(root / (sys.argv[1] + ".ran")).write_text(os.environ.get("ASCEND_HOME_PATH", ""))
 raise SystemExit(1 if (root / "fail").exists() else 0)
 ''')
     return tmp_path
@@ -57,7 +67,6 @@ raise SystemExit(1 if (root / "fail").exists() else 0)
 
 def run_tests(project, arguments, with_cann=True):
     env = os.environ.copy()
-    env.pop("ASCEND_HOME_PATH", None)
     if with_cann:
         # The fixture tests dispatch only; it neither compiles nor runs CANN code.
         env["ASCEND_HOME_PATH"] = str(project / "sdk")
@@ -119,3 +128,35 @@ def test_selected_test_failure_is_propagated(project, arguments):
     result = run_tests(project, [*arguments, "--allow_empty"])
     assert result.returncode != 0, result.stdout + result.stderr
     assert list((project / "src/math/fixture").glob("*.ran"))
+
+
+def test_empty_ctest_selection_fails_even_when_empty_allowed(project):
+    source = project / "src/math/fixture/CMakeLists.txt"
+    source.write_text(source.read_text().replace("register_case(host host)", ""))
+    result = run_tests(project, ["-u", "--ophost", "--allow_empty"])
+    assert result.returncode != 0, result.stdout + result.stderr
+    assert "未发现匹配的 CTest 用例" in result.stdout
+
+
+@pytest.mark.parametrize("sdk_roots", [
+    ("ASCEND_CANN_PACKAGE_PATH", "ASCEND_HOME_PATH", "ASCEND_TOOLKIT_HOME", "ASCEND_INSTALL_PATH"),
+    ("ASCEND_HOME_PATH", "ASCEND_TOOLKIT_HOME", "ASCEND_INSTALL_PATH"),
+    ("ASCEND_TOOLKIT_HOME", "ASCEND_INSTALL_PATH"),
+    ("ASCEND_INSTALL_PATH",),
+])
+def test_sdk_priority_for_package_kernel_and_device(project, monkeypatch, sdk_roots):
+    for name in sdk_roots:
+        monkeypatch.setenv(name, str(project / name))
+    result = run_tests(project, ["--pkg", "-u", "--ophost", "--opkernel", "--st"], with_cann=False)
+    assert result.returncode == 0, result.stdout + result.stderr
+    expected = str(project / sdk_roots[0])
+    component = project / "src/math/fixture"
+    assert (component / "device.ran").read_text() == expected
+    assert (component / "kernel.ran").read_text() == expected
+    assert (component / "host.ran").read_text() == os.environ.get("ASCEND_HOME_PATH", "")
+    caches = [cache for cache in (project / "build").rglob("CMakeCache.txt")
+              if "host" not in cache.relative_to(project / "build").parts]
+    assert len(caches) == 3
+    for cache in caches:
+        assert any(line.startswith("ASCEND_CANN_PACKAGE_PATH:") and line.endswith("=" + expected)
+                   for line in cache.read_text().splitlines())

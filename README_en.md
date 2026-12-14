@@ -55,7 +55,7 @@ git clone https://gitcode.com/cann/crypto.git
 
 ## 🔨 Build and Validate
 
-Native components under `src/` use CMake. Run `build.sh` from the repository root to build and test them.
+The native components share a CMake project at the repository root. Use `build.sh` to build and test them, or configure CMake directly.
 
 ```bash
 # Build all components
@@ -73,6 +73,15 @@ bash build.sh --st             # Device system tests; requires Ascend hardware
 
 # Show all options
 bash build.sh -h
+```
+
+The following commands build AICE and SM2 on the host. SM2 requires an installed secure-C library. Use `-DCANN_SECUREC_ROOT=<prefix>` to specify its location. Omit `CANN_CRYPTO_COMPONENTS` to build all native components. For a device build, load CANN and add `-DCANN_BUILD_DEVICE=ON -DASCEND_COMPUTE_UNIT=ascend910b`.
+
+```bash
+cmake -S . -B build/host-example -DCMAKE_BUILD_TYPE=Release \
+    -DCANN_CRYPTO_COMPONENTS="algorithms/cipher/aice;algorithms/signature/sm2"
+cmake --build build/host-example --parallel
+(cd build/host-example && ctest --output-on-failure)
 ```
 
 - To use PyTorch, follow the [PyTorch integration build instructions](torch_extension/README_en.md) to build and install the wheel separately.

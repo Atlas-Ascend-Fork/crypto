@@ -13,8 +13,8 @@ endif()
 set(CMAKE_CXX_STANDARD 17)
 get_filename_component(S "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 get_filename_component(ROOT "${S}/../../../.." ABSOLUTE)
-include("${ROOT}/src/primitives/sm2/cmake/CannCryptoAscend.cmake")
-cann_crypto_enable_ascend_910b()
+include("${ROOT}/src/primitives/sm2/cmake/Sm2Device.cmake")
+cann_crypto_enable_sm2_device()
 if(NOT TARGET cann_crypto_sm2_npu)
     add_subdirectory("${S}/op_kernel" "${CMAKE_CURRENT_BINARY_DIR}/sm2_npu")
 endif()
@@ -26,10 +26,10 @@ add_executable(sm2_npu_test sm2_npu_test.cpp
     "${S}/op_host/sm2_verify_cpu.cpp" "${S}/op_host/sm2_message_cpu.cpp"
     "${ROOT}/src/math/ec256/op_host/ec256_cpu.cpp"
     "${ROOT}/src/math/uint256/op_host/uint256_cpu.cpp" "${ROOT}/src/primitives/sm3/sm3_cpu.cpp")
-target_include_directories(sm2_npu_test PRIVATE
-    "$ENV{ASCEND_TOOLKIT_HOME}/include" "$ENV{ASCEND_INSTALL_PATH}/include"
-    "${ROOT}/src/primitives/sm3")
-target_link_libraries(sm2_npu_test PRIVATE cann_crypto_sm2_npu)
+list(PREPEND CMAKE_MODULE_PATH "${ROOT}/cmake")
+find_package(SecureC REQUIRED)
+target_include_directories(sm2_npu_test PRIVATE "${ROOT}/src/primitives/sm3")
+target_link_libraries(sm2_npu_test PRIVATE cann_crypto_sm2_npu CannCrypto::securec)
 configure_npu_test(sm2_npu_test)
 add_test(NAME sm2_npu COMMAND sm2_npu_test)
 set_tests_properties(sm2_npu PROPERTIES TIMEOUT 1200 RUN_SERIAL TRUE LABELS "device;npu;sm2")

@@ -74,7 +74,7 @@ cmake -E chdir build/uint256-cpu ctest --output-on-failure --no-tests=error
 
 macOS Homebrew 环境可额外指定 `-DOPENSSL_ROOT_DIR=/opt/homebrew/opt/openssl@3`。
 只有差分测试链接 `OpenSSL::Crypto`，生产计算不会调用 OpenSSL。
-使用上述独立组件入口和相同开关启用差分测试；当前上游无根 CMake。
+通过仓库根目录的 CMake 构建时，使用 `-DCANN_CRYPTO_COMPONENTS=math/uint256` 选择本组件，并沿用相同的差分测试开关。
 
 测试覆盖：
 

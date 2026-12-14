@@ -55,7 +55,7 @@ git clone https://gitcode.com/cann/crypto.git
 
 ## 🔨编译与验证
 
-`src/` 下的原生组件采用 CMake 构建，可在仓库根目录运行 `build.sh` 编译和测试。
+原生组件共用仓库根目录的 CMake 工程。可以通过 `build.sh` 编译和测试，也可以直接配置 CMake。
 
 ```bash
 # 编译全部组件
@@ -73,6 +73,15 @@ bash build.sh --st             # 设备系统测试，需要昇腾设备
 
 # 查看全部选项
 bash build.sh -h
+```
+
+以下命令在 Host 上构建 AICE 和 SM2。SM2 需要已安装的 secure-C 库，可通过 `-DCANN_SECUREC_ROOT=<安装目录>` 指定。省略 `CANN_CRYPTO_COMPONENTS` 时构建全部原生组件。加载 CANN 环境后，可加上 `-DCANN_BUILD_DEVICE=ON -DASCEND_COMPUTE_UNIT=ascend910b` 构建设备目标。
+
+```bash
+cmake -S . -B build/host-example -DCMAKE_BUILD_TYPE=Release \
+    -DCANN_CRYPTO_COMPONENTS="algorithms/cipher/aice;algorithms/signature/sm2"
+cmake --build build/host-example --parallel
+(cd build/host-example && ctest --output-on-failure)
 ```
 
 - 使用 PyTorch 时，请按[适配层构建说明](torch_extension/README.md)单独构建并安装 wheel 包。

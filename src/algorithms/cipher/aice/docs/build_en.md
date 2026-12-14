@@ -13,14 +13,15 @@ source /usr/local/Ascend/ascend-toolkit/set_env.sh
 export ASCEND_COMPUTE_UNIT=ascend910b
 # use ascend950 for Ascend 950
 bash build.sh --components=algorithms/cipher/aice --pkg
+AICE_BUILD="build/pkg-device-${ASCEND_COMPUTE_UNIT}/algorithms/cipher/aice"
 ```
 
-The default configuration is Release; artifacts are placed under `src/algorithms/cipher/aice/build/`:
+The default configuration is Release; artifacts are placed under `$AICE_BUILD/`:
 
 | Artifact | Purpose |
 | --- | --- |
-| libcann_crypto_aice.so | AICE shared library |
-| aice_example | Encryption and decryption example |
+| src/algorithms/cipher/aice/libcann_crypto_aice.so | AICE shared library |
+| src/algorithms/cipher/aice/aice_example | Encryption and decryption example |
 | bench/aice_bench | Encryption benchmark program |
 
 Both targets compile `device_dav2201.h`; the target architecture selects the arithmetic implementation.
@@ -30,7 +31,7 @@ Both targets compile `device_dav2201.h`; the target architecture selects the ari
 The example encrypts and decrypts 1024 bytes with batch=128 and dim=1, then checks that the plaintext is recovered. The argument is the ACL logical device number, defaulting to 0:
 
 ```bash
-./src/algorithms/cipher/aice/build/aice_example 0
+"$AICE_BUILD/src/algorithms/cipher/aice/aice_example" 0
 ```
 
 On success it prints `AICE_EXAMPLE=PASS`. See [aice_example.cpp](../examples/aice_example.cpp) for the source.
@@ -49,14 +50,14 @@ Device tests:
 bash build.sh --components=algorithms/cipher/aice --st
 ```
 
-The host build directory is `src/algorithms/cipher/aice/build/host`.
-The device test build directory is `src/algorithms/cipher/aice/build/device-${ASCEND_COMPUTE_UNIT}`.
+The host build directory is `build/host/algorithms/cipher/aice`.
+The device test build directory is `build/device-${ASCEND_COMPUTE_UNIT}/algorithms/cipher/aice`.
 `--st` runs functional self-checks, CPU cross tests, tail tests, and device KATs; see [test coverage](../tests/README_en.md) for details.
 
 After the device test build completes, you can run a single test or the smoke tests:
 
 ```bash
-AICE_TEST_BUILD="src/algorithms/cipher/aice/build/device-${ASCEND_COMPUTE_UNIT}"
+AICE_TEST_BUILD="build/device-${ASCEND_COMPUTE_UNIT}/algorithms/cipher/aice"
 cmake -E chdir "$AICE_TEST_BUILD" ctest -R '^aice_cross$' --output-on-failure
 cmake -E chdir "$AICE_TEST_BUILD" ctest -R '^aice_device_kat$' --output-on-failure
 "$AICE_TEST_BUILD/bin/test_aice_device" --self-test --smoke
@@ -69,7 +70,7 @@ cmake -E chdir "$AICE_TEST_BUILD" ctest -R '^aice_device_kat$' --output-on-failu
 Run the default size matrix directly after building:
 
 ```bash
-./src/algorithms/cipher/aice/build/bench/aice_bench
+"$AICE_BUILD/bench/aice_bench"
 ```
 
 The defaults are batch=512, dim=1, warmup=3, and iterations=10, testing
@@ -78,7 +79,7 @@ The defaults are batch=512, dim=1, warmup=3, and iterations=10, testing
 To specify a size and run parameters:
 
 ```bash
-./src/algorithms/cipher/aice/build/bench/aice_bench \
+"$AICE_BUILD/bench/aice_bench" \
   --size-bytes=1048576 --batch=512 --dim=1 --warmup=3 --iterations=100
 ```
 

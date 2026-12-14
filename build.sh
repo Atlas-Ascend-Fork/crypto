@@ -15,7 +15,8 @@ set -e
 set -o pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-BUILD_OUT_PATH="${SCRIPT_DIR}/build_out"
+BUILD_OUT_PATH="${SCRIPT_DIR}/build"
+CANN_SDK_PATH="${ASCEND_CANN_PACKAGE_PATH:-${ASCEND_HOME_PATH:-${ASCEND_TOOLKIT_HOME:-${ASCEND_INSTALL_PATH:-}}}}"
 
 ENABLE_PACKAGE="FALSE"
 ENABLE_TEST="FALSE"
@@ -51,8 +52,9 @@ usage() {
     -h, --help             显示本帮助
 
 环境变量:
-    ASCEND_HOME_PATH       CANN 安装路径。对 CANN 直调组件，
-                           未设置时仅构建 Host 侧；设置后可构建直调库与设备用例。
+    ASCEND_CANN_PACKAGE_PATH  CANN SDK 路径。未设置时依次读取 ASCEND_HOME_PATH、
+                           ASCEND_TOOLKIT_HOME、ASCEND_INSTALL_PATH。
+                           有 SDK 时可构建直调库与设备用例，否则仅构建 Host 侧。
                            可选的 torch_extension/ 单独构建 Python wheel，
                            需要配套 CANN、PyTorch 和 torch_npu。
     ASCEND_COMPUTE_UNIT    设备编译目标，默认 ascend910b（Atlas A2），
@@ -109,8 +111,8 @@ validate_components() {
   [ -z "${COMPONENTS}" ] && return 0
   local component
   while IFS= read -r component; do
-    if [ -z "${component}" ] || { [ ! -f "${SCRIPT_DIR}/src/${component}/setup.py" ] &&
-      [ ! -f "${SCRIPT_DIR}/src/${component}/CMakeLists.txt" ]; }; then
+    if [[ -z "${component}" || "/${component}/" == *"/../"* || "${component}" == /* || "${component}" == *";"* ]] ||
+       { [ ! -f "${SCRIPT_DIR}/src/${component}/setup.py" ] && [ ! -f "${SCRIPT_DIR}/src/${component}/CMakeLists.txt" ]; }; then
       echo "无效组件，未找到构建入口: ${component}" >&2
       return 1
     fi
@@ -198,9 +200,9 @@ list_components() {
 cann_cmake_args() {
   local build_tests="$1"
   local args=(-DCMAKE_BUILD_TYPE=Release "-DCANN_BUILD_TESTS=${build_tests}" -DCANN_BUILD_CPU_DEBUG_TESTS=OFF)
-  if [ -n "${ASCEND_HOME_PATH}" ]; then
+  if [ -n "${CANN_SDK_PATH}" ]; then
     args+=(-DCANN_BUILD_DEVICE=ON "-DASCEND_COMPUTE_UNIT=${ASCEND_COMPUTE_UNIT:-ascend910b}"
-           "-DASCEND_CANN_PACKAGE_PATH=${ASCEND_HOME_PATH}"
+           "-DASCEND_CANN_PACKAGE_PATH=${CANN_SDK_PATH}"
            "-DPython3_EXECUTABLE=$(command -v python3)")
   else
     args+=(-DCANN_BUILD_DEVICE=OFF)
@@ -213,50 +215,58 @@ is_cann_component() {
   [ -f "$1/CMakeLists.txt" ] && grep -q 'CANN_BUILD_TESTS' "$1/CMakeLists.txt"
 }
 
-build_component() {
+build_wheel() (
   local name="$1" dir="${SCRIPT_DIR}/src/$1"
-  # setup.py 优先：部分组件由 setup.py 驱动 CMake 并注入依赖路径，
-  # 直接对其 CMakeLists.txt 执行 cmake 会缺少这些路径。
-  if [ -f "${dir}/setup.py" ]; then
-    log "构建 ${name}（Python wheel）"
-    ( cd "${dir}"
-      [ -f requirements.txt ] && pip install -r requirements.txt
-      python3 -m build --wheel --no-isolation
-      python3 -m pip install dist/*.whl --force-reinstall --no-deps )
-  elif is_cann_component "${dir}"; then
-    local args=()
-    mapfile -t args < <(cann_cmake_args OFF)
-    if [ -n "${ASCEND_HOME_PATH}" ]; then
-      log "构建 ${name}（CANN kernel 直调，${ASCEND_COMPUTE_UNIT:-ascend910b}）"
-    else
-      log "构建 ${name}（CMake，未检测到 CANN，仅构建 Host 侧）"
-    fi
-    cmake -S "${dir}" -B "${dir}/build" "${args[@]}"
-    cmake --build "${dir}/build" -j "${THREAD_NUM}"
-  elif [ -f "${dir}/CMakeLists.txt" ]; then
-    log "构建 ${name}（CMake）"
-    cmake -S "${dir}" -B "${dir}/build" -DCMAKE_BUILD_TYPE=Release
-    cmake --build "${dir}/build" -j "${THREAD_NUM}"
-  else
-    log "跳过 ${name}：未找到构建文件"
-  fi
-}
+  log "构建 ${name}（Python wheel）"
+  cd "${dir}"
+  [ -f requirements.txt ] && pip install -r requirements.txt
+  python3 -m build --wheel --no-isolation
+  python3 -m pip install dist/*.whl --force-reinstall --no-deps
+)
 
 has_pytest_files() {
   [ -d "$1" ] && [ -n "$(find "$1" -type f \( -name 'test_*.py' -o -name '*_test.py' \) -print -quit)" ]
 }
 
-build_package() {
+build_package() (
   echo ${dotted_line}; log "开始编译"
-  mkdir -p "${BUILD_OUT_PATH}"
-  local built=0
-  for c in $(list_components); do
-    build_component "${c}"
-    built=$((built + 1))
+  local native=() wheels=() c
+  while IFS= read -r c; do
+    if [ -f "${SCRIPT_DIR}/src/${c}/setup.py" ]; then
+      wheels+=("${c}")
+    else
+      native+=("${c}")
+    fi
+  done < <(list_components)
+
+  local built=$(( ${#native[@]} + ${#wheels[@]} ))
+  if [ ${#native[@]} -gt 0 ]; then
+    local selected profile=host scope=all
+    selected=$(IFS=';'; echo "${native[*]}")
+    if [ -n "${COMPONENTS}" ]; then
+      if [ ${#native[@]} -eq 1 ]; then
+        scope="${native[0]}"
+      else
+        scope=$(printf '%s' "${selected}" | sha256sum | cut -c1-16)
+      fi
+    fi
+    if [ -n "${CANN_SDK_PATH}" ]; then
+      profile="device-${ASCEND_COMPUTE_UNIT:-ascend910b}"
+      export ASCEND_HOME_PATH="${CANN_SDK_PATH}"
+    fi
+    local build_dir="${BUILD_OUT_PATH}/pkg-${profile}/${scope}" args=()
+    mapfile -t args < <(cann_cmake_args OFF)
+    log "构建 ${#native[@]} 个原生组件（${build_dir}）"
+    cmake -S "${SCRIPT_DIR}" -B "${build_dir}" "-DCANN_CRYPTO_COMPONENTS=${selected}" \
+      -DBUILD_TESTING=OFF "${args[@]}"
+    cmake --build "${build_dir}" -j "${THREAD_NUM}"
+  fi
+  for c in "${wheels[@]}"; do
+    build_wheel "${c}"
   done
   [ "${built}" -eq 0 ] && log "未发现可构建组件"
   log "编译完成，共 ${built} 个组件"
-}
+)
 
 build_ut() {
   # 探测 pytest-timeout 是否可用，决定是否传 --timeout
@@ -287,16 +297,22 @@ build_ut() {
   # ctest 必须对构建目录执行：对源码目录执行时没有 CTestTestfile.cmake，
   # ctest 会打印 No tests were found 并返回 0，门禁将在零覆盖下亮绿灯。
   run_ctest() {
-    local comp="$1" label="$2" build_dir="$3" select="$4"; shift 4
-    local component_dir="${SCRIPT_DIR}/src/${comp}"
+    local comp="$1" label="$2" build_dir="$3"
+    local filter=("$4" "$5"); shift 5
     ran=$((ran + 1))
     log "测试 ${label}（CTest）"
     if ! (
-      cmake -S "${component_dir}" -B "${build_dir}" "$@" &&
+      cmake -S "${SCRIPT_DIR}" -B "${build_dir}" "-DCANN_CRYPTO_COMPONENTS=${comp}" \
+        -DBUILD_TESTING=ON -DCANN_BUILD_TESTS=ON "$@" &&
       cmake --build "${build_dir}" -j "${THREAD_NUM}" &&
-      # shellcheck disable=SC2086
-      ctest --test-dir "${build_dir}" ${select} --output-on-failure \
-        --no-tests=error --timeout "${UT_TIMEOUT}"
+      cd "${build_dir}" &&
+      # CTest 3.16 lacks --test-dir and --no-tests=error.
+      if ctest -N "${filter[@]}" | grep -q '^Total Tests: [1-9]'; then
+        ctest "${filter[@]}" --output-on-failure --timeout "${UT_TIMEOUT}"
+      else
+        log "未发现匹配的 CTest 用例：${label}"
+        exit 1
+      fi
     ); then
       failed+=("${label}")
     fi
@@ -316,48 +332,37 @@ build_ut() {
     # pytest 组件的纯 Host 用例单独放在 tests/ut/op_host。
     if echo "${layers}" | grep -qw op_host && [ -f "${base}/CMakeLists.txt" ] \
         && [ -f "${comp_dir}/CMakeLists.txt" ]; then
-      if is_cann_component "${comp_dir}"; then
-        local host_args=()
-        mapfile -t host_args < <(cann_cmake_args ON)
-        # Host 用例不依赖设备，固定关闭设备构建，避免无 CANN 环境时失败
-        host_args=("${host_args[@]/-DCANN_BUILD_DEVICE=ON/-DCANN_BUILD_DEVICE=OFF}")
-        run_ctest "${c}" "${c}/op_host" "${comp_dir}/build/host" \
-          "-LE device|kernel_ut" "${host_args[@]}"
-      else
-        run_ctest "${c}" "${c}/op_host" "${comp_dir}/build/host" \
-          "-LE device|kernel_ut" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-      fi
+      run_ctest "${c}" "${c}/op_host" "${BUILD_OUT_PATH}/host/${c}" \
+        -LE "device|kernel_ut" -DCMAKE_BUILD_TYPE=Release -DCANN_BUILD_DEVICE=OFF \
+        -DCANN_BUILD_CPU_DEBUG_TESTS=OFF
     elif echo "${layers}" | grep -qw op_host; then
       run_pytest "${base}/ut/op_host" "${c}/op_host"
     fi
 
     # CPU Kernel UT 与设备 ST 分开，避免 -u 将设备覆盖误报为单元测试。
     if echo "${layers}" | grep -qw op_kernel && [ -f "${base}/ut/op_kernel/CMakeLists.txt" ]; then
-      if [ -z "${ASCEND_HOME_PATH}" ]; then
-        log "无法运行 ${c}/op_kernel：请设置 ASCEND_HOME_PATH，并提供 tikicpulib 与 ABI 匹配的 GTest"
+      if [ -z "${CANN_SDK_PATH}" ]; then
+        log "无法运行 ${c}/op_kernel：请设置 ASCEND_CANN_PACKAGE_PATH，并提供 tikicpulib 与 ABI 匹配的 GTest"
         failed+=("${c}/op_kernel")
       else
-        local kernel_args=(-DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-          -DCANN_BUILD_CPU_DEBUG_TESTS=ON "-DASCEND_CANN_PACKAGE_PATH=${ASCEND_HOME_PATH}"
+        local kernel_args=(-DCMAKE_BUILD_TYPE=Release -DCANN_BUILD_DEVICE=OFF
+          -DCANN_BUILD_CPU_DEBUG_TESTS=ON "-DASCEND_CANN_PACKAGE_PATH=${CANN_SDK_PATH}"
           "-DCANN_KERNEL_UT_TIMEOUT=${UT_TIMEOUT}")
-        if is_cann_component "${comp_dir}"; then
-          kernel_args+=(-DCANN_BUILD_TESTS=ON -DCANN_BUILD_DEVICE=OFF)
-        fi
-        run_ctest "${c}" "${c}/op_kernel" "${comp_dir}/build/kernel-ut" \
-          "-L kernel_ut" "${kernel_args[@]}"
+        ASCEND_HOME_PATH="${CANN_SDK_PATH}" run_ctest "${c}" "${c}/op_kernel" "${BUILD_OUT_PATH}/kernel-ut/${c}" \
+          -L kernel_ut "${kernel_args[@]}"
       fi
     fi
 
     if echo "${layers}" | grep -qw st; then
       if is_cann_component "${comp_dir}"; then
-        if [ -z "${ASCEND_HOME_PATH}" ]; then
-          log "无法运行 ${c}/st：未设置 ASCEND_HOME_PATH"
+        if [ -z "${CANN_SDK_PATH}" ]; then
+          log "无法运行 ${c}/st：未设置 CANN SDK 路径（ASCEND_CANN_PACKAGE_PATH）"
           failed+=("${c}/st")
         else
           local dev_args=()
           mapfile -t dev_args < <(cann_cmake_args ON)
-          run_ctest "${c}" "${c}/st" "${comp_dir}/build/device-${soc}" \
-            "-L device" "${dev_args[@]}"
+          ASCEND_HOME_PATH="${CANN_SDK_PATH}" run_ctest "${c}" "${c}/st" "${BUILD_OUT_PATH}/device-${soc}/${c}" \
+            -L device "${dev_args[@]}"
         fi
       fi
       # 尚未按层拆分的 Python 组件，其原有完整设备用例暂归入 ST。

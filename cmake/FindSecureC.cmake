@@ -5,18 +5,18 @@
 # THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
-include_guard(GLOBAL)
-if(NOT TARGET CannCrypto::securec)
-    set(CANN_SECUREC_ROOT "" CACHE PATH "Existing secure-C installation (never downloaded by this build)")
-    find_path(CANN_SECUREC_INCLUDE_DIR securec.h HINTS
-        "${CANN_SECUREC_ROOT}/include" "$ENV{ASCEND_TOOLKIT_HOME}/include"
-        "$ENV{ASCEND_INSTALL_PATH}/include" "$ENV{ASCEND_HOME_PATH}/include")
-    find_library(CANN_SECUREC_LIBRARY NAMES c_sec boundscheck securec HINTS
-        "${CANN_SECUREC_ROOT}/lib" "${CANN_SECUREC_ROOT}/lib64"
-        "$ENV{ASCEND_TOOLKIT_HOME}/lib64" "$ENV{ASCEND_INSTALL_PATH}/lib64" "$ENV{ASCEND_HOME_PATH}/lib64")
-    if(NOT CANN_SECUREC_INCLUDE_DIR OR NOT CANN_SECUREC_LIBRARY)
-        message(FATAL_ERROR "securec.h and secure-C library required: set CANN_SECUREC_ROOT or CANN_SECUREC_INCLUDE_DIR/CANN_SECUREC_LIBRARY")
-    endif()
+set(CANN_SECUREC_ROOT "" CACHE PATH "Existing secure-C installation")
+set(_securec_roots "${CANN_SECUREC_ROOT}" "${ASCEND_CANN_PACKAGE_PATH}"
+    "$ENV{ASCEND_HOME_PATH}" "$ENV{ASCEND_TOOLKIT_HOME}" "$ENV{ASCEND_INSTALL_PATH}")
+find_path(CANN_SECUREC_INCLUDE_DIR securec.h HINTS ${_securec_roots} PATH_SUFFIXES include)
+find_library(CANN_SECUREC_LIBRARY NAMES c_sec boundscheck securec HINTS ${_securec_roots}
+    PATH_SUFFIXES lib lib64)
+unset(_securec_roots)
+include(FindPackageHandleStandardArgs)
+find_package_handle_standard_args(SecureC
+    REQUIRED_VARS CANN_SECUREC_INCLUDE_DIR CANN_SECUREC_LIBRARY
+    REASON_FAILURE_MESSAGE "Set CANN_SECUREC_ROOT to an existing secure-C installation")
+if(SecureC_FOUND AND NOT TARGET CannCrypto::securec)
     add_library(CannCrypto::securec UNKNOWN IMPORTED GLOBAL)
     set_target_properties(CannCrypto::securec PROPERTIES
         IMPORTED_LOCATION "${CANN_SECUREC_LIBRARY}"

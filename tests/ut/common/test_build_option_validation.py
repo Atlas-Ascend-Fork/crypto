@@ -17,7 +17,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture
-def project(tmp_path):
+def project(tmp_path, clean_sdk_environment):
     shutil.copy2(REPOSITORY_ROOT / "build.sh", tmp_path / "build.sh")
     comp = tmp_path / "src/math/valid"
     comp.mkdir(parents=True)
@@ -35,7 +35,6 @@ def project(tmp_path):
 
 def _run_build(project, *arguments):
     env = os.environ.copy()
-    env.pop("ASCEND_HOME_PATH", None)
     env["PATH"] = f"{project / 'fake_bin'}:{env.get('PATH', '')}"
     bash_bin = shutil.which("bash") or "/bin/bash"
     return subprocess.run(
@@ -71,7 +70,7 @@ def _run_build(project, *arguments):
 def test_invalid_integer_options_fail_fast(project, args):
     result = _run_build(project, *args)
     assert result.returncode != 0
-    assert not (project / "build_out").exists()
+    assert not (project / "build").exists()
     assert "开始编译" not in result.stdout
     assert "开始测试" not in result.stdout
 
