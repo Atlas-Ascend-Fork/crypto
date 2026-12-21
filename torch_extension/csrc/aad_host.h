@@ -21,7 +21,9 @@ namespace AesGcm {
 inline uint32_t copy_gcm_aad_to_host(const at::Tensor& aad, uint8_t* destination, size_t capacity)
 {
     const auto aad_len = aad.numel();
+    TORCH_CHECK(aad.scalar_type() == at::kByte, "aad must be uint8");
     TORCH_CHECK(aad_len <= static_cast<int64_t>(capacity), "aad must be <= 32 bytes");
+    TORCH_CHECK(aad_len == 0 || destination != nullptr, "destination must not be null when aad is non-empty");
 
     auto aad_cpu = aad.cpu().contiguous();
     if (aad_len != 0) {

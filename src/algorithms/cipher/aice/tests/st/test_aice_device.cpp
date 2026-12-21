@@ -276,6 +276,92 @@ bool RunBatch(aclrtStream stream, std::uint32_t batch, std::uint32_t fullDim, co
            RunCase(stream, batch, smallDim, tileBytes + 1U, true);
 }
 
+struct AclSession {
+    aclrtContext context = nullptr;
+    aclrtStream stream = nullptr;
+    bool deviceSet = false;
+    bool contextCreated = false;
+    bool streamCreated = false;
+    bool finalized = false;
+
+    ~AclSession() { Cleanup(); }
+
+    void Cleanup()
+    {
+        if (finalized)
+            return;
+        finalized = true;
+        if (streamCreated)
+            (void)aclrtDestroyStream(stream);
+        if (contextCreated)
+            (void)aclrtDestroyContext(context);
+        if (deviceSet)
+            (void)aclrtResetDevice(CANN_DEVICE_ID);
+        (void)aclFinalize();
+    }
+
+    bool Init()
+    {
+        if (aclInit(nullptr) != ACL_ERROR_NONE) {
+            std::fprintf(stderr, "failed to initialize ACL runtime\n");
+            return false;
+        }
+        if (aclrtSetDevice(CANN_DEVICE_ID) != ACL_ERROR_NONE) {
+            std::fprintf(stderr, "failed to set ACL device\n");
+            return false;
+        }
+        deviceSet = true;
+        if (aclrtCreateContext(&context, CANN_DEVICE_ID) != ACL_ERROR_NONE) {
+            std::fprintf(stderr, "failed to create ACL context\n");
+            return false;
+        }
+        contextCreated = true;
+        if (aclrtCreateStream(&stream) != ACL_ERROR_NONE) {
+            std::fprintf(stderr, "failed to create ACL stream\n");
+            return false;
+        }
+        streamCreated = true;
+        return true;
+    }
+};
+
+bool ProbeVectorCoreCount(std::uint32_t& fullDim)
+{
+    int64_t coreCount = 0;
+    if (aclrtGetDeviceInfo(CANN_DEVICE_ID, ACL_DEV_ATTR_VECTOR_CORE_NUM, &coreCount) != ACL_ERROR_NONE ||
+        coreCount <= 0 || coreCount > 1024) {
+        std::fprintf(stderr, "invalid device core count for ST\n");
+        return false;
+    }
+    fullDim = static_cast<std::uint32_t>(coreCount);
+    return true;
+}
+
+bool RunAllBatches(aclrtStream stream, std::uint32_t fullDim, const Options& options)
+{
+    for (std::uint32_t batch : {128U, 256U, 512U}) {
+        if (!RunBatch(stream, batch, fullDim, options)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+int RunSession(const Options& options)
+{
+    AclSession session;
+    std::uint32_t fullDim = 0;
+    if (!session.Init() || !ProbeVectorCoreCount(fullDim) || !RunAllBatches(session.stream, fullDim, options)) {
+        return 1;
+    }
+    session.Cleanup();
+    std::puts(
+        selfTest      ? "AICE_FUNCTIONAL_SELF_TEST_PASS" :
+        options.smoke ? "AICE_DEVICE_SMOKE_PASS" :
+                        (options.tailRegression ? "AICE_DEVICE_TAIL_REGRESSION_PASS" : "ALL_AICE_DEVICE_TESTS_PASS"));
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -285,33 +371,5 @@ int main(int argc, char** argv)
     Options options;
     if (!ParseOptions(argc, argv, options))
         return 1;
-    aclrtContext context = nullptr;
-    aclrtStream stream = nullptr;
-    if (aclInit(nullptr) != ACL_ERROR_NONE || aclrtSetDevice(CANN_DEVICE_ID) != ACL_ERROR_NONE ||
-        aclrtCreateContext(&context, CANN_DEVICE_ID) != ACL_ERROR_NONE ||
-        aclrtCreateStream(&stream) != ACL_ERROR_NONE) {
-        std::fprintf(stderr, "failed to initialize ACL runtime\n");
-        return 1;
-    }
-
-    int64_t coreCount = 0;
-    if (aclrtGetDeviceInfo(CANN_DEVICE_ID, ACL_DEV_ATTR_VECTOR_CORE_NUM, &coreCount) != ACL_ERROR_NONE ||
-        coreCount <= 0 || coreCount > 1024) {
-        std::fprintf(stderr, "invalid device core count for ST\n");
-        return 1;
-    }
-    const auto fullDim = static_cast<std::uint32_t>(coreCount);
-    for (std::uint32_t batch : {128U, 256U, 512U}) {
-        if (!RunBatch(stream, batch, fullDim, options))
-            return 1;
-    }
-    (void)aclrtDestroyStream(stream);
-    (void)aclrtDestroyContext(context);
-    (void)aclrtResetDevice(CANN_DEVICE_ID);
-    (void)aclFinalize();
-    std::puts(
-        selfTest      ? "AICE_FUNCTIONAL_SELF_TEST_PASS" :
-        options.smoke ? "AICE_DEVICE_SMOKE_PASS" :
-                        (options.tailRegression ? "AICE_DEVICE_TAIL_REGRESSION_PASS" : "ALL_AICE_DEVICE_TESTS_PASS"));
-    return 0;
+    return RunSession(options);
 }

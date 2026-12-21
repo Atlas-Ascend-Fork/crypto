@@ -41,7 +41,7 @@ def compare_result(output, golden):
         LOGGER.error("invalid sizes: output=%d, golden=%d", actual.size, expected.size)
         return False
     matches = np.isclose(actual, expected, rtol=RELATIVE_TOL,
-                         atol=ABSOLUTE_TOL, equal_nan=True)
+                         atol=ABSOLUTE_TOL, equal_nan=False)
     indexes = np.flatnonzero(~matches)
     error_ratio = float(indexes.size) / expected.size
     if indexes.size:

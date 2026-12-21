@@ -30,6 +30,14 @@ uint32_t CheckedInputLength(const torch::Tensor& input)
     return static_cast<uint32_t>(size);
 }
 
+void CheckAesBindingInputs(const torch::Tensor& input, const torch::Tensor& key, const torch::Tensor& nonce)
+{
+    TORCH_CHECK(input.device().is_privateuseone(), "input must be on an Ascend NPU (PrivateUse1) device");
+    TORCH_CHECK(input.scalar_type() == torch::kU8, "input must be uint8");
+    TORCH_CHECK(key.scalar_type() == torch::kU8, "key must be uint8");
+    TORCH_CHECK(nonce.scalar_type() == torch::kU8, "nonce must be uint8");
+}
+
 torch::Tensor AesCtrMeta(const torch::Tensor& input, const torch::Tensor&, const torch::Tensor&)
 {
     const uint32_t size = CheckedInputLength(input);
@@ -46,6 +54,7 @@ torch::Tensor AesGcmMeta(const torch::Tensor& input, const torch::Tensor&, const
 
 torch::Tensor AesCtrNpu(const torch::Tensor& input, const torch::Tensor& key, const torch::Tensor& nonce)
 {
+    CheckAesBindingInputs(input, key, nonce);
     const c10::OptionalDeviceGuard guard(input.device());
     const uint32_t size = CheckedInputLength(input);
     TORCH_CHECK(size > 0, "input length must be positive");
@@ -67,6 +76,7 @@ torch::Tensor AesCtrNpu(const torch::Tensor& input, const torch::Tensor& key, co
 torch::Tensor AesGcmNpu(
     const torch::Tensor& input, const torch::Tensor& key, const torch::Tensor& nonce, const torch::Tensor& aad)
 {
+    CheckAesBindingInputs(input, key, nonce);
     const c10::OptionalDeviceGuard guard(input.device());
     const uint32_t size = CheckedInputLength(input);
     auto output = AesGcmMeta(input, key, nonce, aad);
