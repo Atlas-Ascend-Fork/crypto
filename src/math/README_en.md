@@ -4,7 +4,7 @@ English | [简体中文](README.md)
 
 Mathematical implementations shared by all algorithm families.
 
-Available components: [NTT](ntt/README_en.md), [uint256](uint256/README.md), and [ec256](ec256/README.md). [32-bit vector operations](bitops/u32/README.md) are available as an internal header.
+Available components: [NTT](ntt/README_en.md), [uint256](uint256/README.md), [ec256](ec256/README.md), and [Gf2Poly](gf2_poly/README_en.md). [32-bit vector operations](bitops/u32/README.md) are available as an internal header.
 
 Design scope (partially implemented):
 

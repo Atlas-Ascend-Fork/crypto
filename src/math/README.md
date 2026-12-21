@@ -4,7 +4,7 @@
 
 被所有算法族共享的数学实现。
 
-现有组件：[NTT](ntt/README.md)、[uint256](uint256/README.md)、[ec256](ec256/README.md)。[32 位向量位运算](bitops/u32/README.md)以内部头文件提供。
+现有组件：[NTT](ntt/README.md)、[uint256](uint256/README.md)、[ec256](ec256/README.md)、[Gf2Poly](gf2_poly/README.md)。[32 位向量位运算](bitops/u32/README.md)以内部头文件提供。
 
 设计范围（部分尚未实现）：
 
