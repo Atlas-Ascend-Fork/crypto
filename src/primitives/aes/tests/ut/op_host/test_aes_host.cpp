@@ -246,6 +246,31 @@ void TestEmptyAndInvalidInputs(TestData& data)
             expectedStream) == ACL_ERROR_INVALID_PARAM);
     Check(launches.empty() && allocations.empty());
 }
+void TestCtrAlignedAndFailurePath(TestData& data)
+{
+    // Exactly aligned input must skip the padding allocation and pass the original pointer.
+    Reset();
+    Check(CannCryptoAes128Ctr(data.input.data(), 512, data.output.data(), 512, data.key.data(), data.nonce.data(),
+                              expectedStream) == ACL_SUCCESS);
+    Check(inputLength == 512 && syncCount == 1 && allocations.empty());
+
+    // The 17-byte path needs the internal 512-byte padding buffer; cover allocation and copy failures.
+    Reset();
+    failMalloc = 1;
+    Check(data.Ctr() == FAILURE && launches.empty() && allocations.empty());
+    Reset();
+    failCopy = true;
+    Check(data.Ctr() == FAILURE && launches.empty() && allocations.empty());
+}
+
+void TestGcmWithoutAad(TestData& data)
+{
+    Reset();
+    Check(CannCryptoAes128Gcm(data.input.data(), 17, data.output.data(), 528, data.key.data(), data.nonce.data(),
+                              nullptr, 0, expectedStream) == ACL_SUCCESS);
+    Check(gcmTiling.messageLen == 17 && gcmTiling.totalDataSize == 512 && gcmTiling.aad_len == 0);
+    Check(launches == std::vector<int>({1, 2, 3, 4}) && allocations.empty());
+}
 } // namespace
 
 int main()
@@ -255,5 +280,7 @@ int main()
     TestGcmStagesAndMetadata(data);
     TestAllocationAndCopyFailures(data);
     TestEmptyAndInvalidInputs(data);
+    TestCtrAlignedAndFailurePath(data);
+    TestGcmWithoutAad(data);
     std::cout << "AES_HOST_RESULT=PASS\n";
 }
