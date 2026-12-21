@@ -10,6 +10,7 @@
 
 #include <cstdint>
 #include <iostream>
+#include <string>
 #include <vector>
 
 #include "acl/acl.h"
@@ -73,12 +74,12 @@ Bytes FillPattern(size_t nBytes, uint32_t seed)
 
 bool LaunchAclnnOp(
     aclrtStream stream, const DeviceTensor& devA, const DeviceTensor& devB, const DeviceTensor& devC, int64_t kBits,
-    const char* opName, Bytes& hostC)
+    std::string opName, Bytes& hostC)
 {
     uint64_t wsSize = 0ULL;
     aclOpExecutor* executor = nullptr;
-    if (aclnnGf2kMulSquareGetWorkspaceSize(devA.tensor, devB.tensor, kBits, opName, devC.tensor, &wsSize, &executor) !=
-        ACL_SUCCESS) {
+    if (aclnnGf2kMulSquareGetWorkspaceSize(
+            devA.tensor, devB.tensor, kBits, opName.data(), devC.tensor, &wsSize, &executor) != ACL_SUCCESS) {
         return false;
     }
     void* workspace = nullptr;
