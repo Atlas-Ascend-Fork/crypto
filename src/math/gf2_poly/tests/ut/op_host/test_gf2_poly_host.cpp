@@ -189,6 +189,18 @@ void TestValidationAndErrors()
     CHECK_TRUE(ctx.lastStream == &dummyStream);
 }
 
+void TestMulUsesAvailableCores()
+{
+    for (int32_t bits : {32, 64}) {
+        for (int64_t cores : {24, 40}) {
+            Gf2PolyPlan plan{};
+            const Gf2PolyParams params{8193, bits, Gf2PolyMode::Mul, cores};
+            CHECK_TRUE(PrepareGf2PolyLaunch(params, plan) == Gf2PolyStatus::Success);
+            CHECK_TRUE(plan.launchBlockDim == static_cast<uint32_t>(cores));
+        }
+    }
+}
+
 void TestAll24TilingRoutes()
 {
     const int32_t widths[] = {8, 32, 64, 128, 256};
@@ -222,6 +234,7 @@ int main()
 {
     TestKnownAnswerVectors();
     TestValidationAndErrors();
+    TestMulUsesAvailableCores();
     TestAll24TilingRoutes();
     std::printf("[PASS] gf2_poly_host_test passed all KAT, validation, and 24-route tiling checks.\n");
     return 0;

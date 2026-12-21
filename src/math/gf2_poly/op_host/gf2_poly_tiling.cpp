@@ -102,14 +102,6 @@ int64_t ComputeMulCoreCap(int64_t mVal, int64_t totalRows, int64_t ioBytes, int6
         const int64_t icCap = (ioBytes <= 4LL * 1024 * 1024) ? 24 : hwCores;
         return std::min<int64_t>(icCap, std::max<int64_t>(12, byVol));
     }
-    if (mVal == 32 && totalRows > 8192) {
-        const int64_t byVol = 2 * CeilDiv(ioBytes, static_cast<int64_t>(148 * 1024));
-        const int64_t icCap = (ioBytes <= 6LL * 1024 * 1024) ? 28 : hwCores;
-        return std::min<int64_t>(icCap, byVol);
-    }
-    if (mVal == 64 && totalRows > 8192) {
-        return std::min<int64_t>(hwCores, 2 * CeilDiv(ioBytes, static_cast<int64_t>(148 * 1024)));
-    }
     if (mVal == 128 && totalRows > 64) {
         return std::min<int64_t>(hwCores, 2 * CeilDiv(ioBytes, static_cast<int64_t>(76 * 1024)));
     }
