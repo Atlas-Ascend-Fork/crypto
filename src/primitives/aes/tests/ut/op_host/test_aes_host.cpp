@@ -32,6 +32,7 @@ bool failCopy = false;
 bool failSet = false;
 bool paddedCorrectly = false;
 uint8_t* pendingInput = nullptr;
+const void* ctrInput = nullptr;
 uint32_t inputLength = 0;
 Aes128GcmTilingData gcmTiling{};
 void* expectedStream = reinterpret_cast<void*>(42);
@@ -48,6 +49,7 @@ void Reset()
     syncCount = failSync = failMalloc = mallocCount = 0;
     failCopy = failSet = paddedCorrectly = false;
     pendingInput = nullptr;
+    ctrInput = nullptr;
 }
 } // namespace
 
@@ -104,6 +106,7 @@ extern "C" void CannCryptoLaunchAesCtr(void* input, void*, void* tiling, void* s
     Check(stream == expectedStream);
     launches.push_back(0);
     const auto& metadata = *static_cast<ascend_ops::AesCtr::Aes128CtrTilingData*>(tiling);
+    ctrInput = input;
     inputLength = metadata.input_length;
     const auto* bytes = static_cast<uint8_t*>(input);
     paddedCorrectly = bytes[0] == 7 && bytes[16] == 7 && bytes[17] == 0 && bytes[511] == 0;
@@ -250,8 +253,11 @@ void TestCtrAlignedAndFailurePath(TestData& data)
 {
     // Exactly aligned input must skip the padding allocation and pass the original pointer.
     Reset();
-    Check(CannCryptoAes128Ctr(data.input.data(), 512, data.output.data(), 512, data.key.data(), data.nonce.data(),
-                              expectedStream) == ACL_SUCCESS);
+    Check(
+        CannCryptoAes128Ctr(
+            data.input.data(), 512, data.output.data(), 512, data.key.data(), data.nonce.data(), expectedStream) ==
+        ACL_SUCCESS);
+    Check(ctrInput == data.input.data() && mallocCount == 1); // Only the tiling buffer is allocated.
     Check(inputLength == 512 && syncCount == 1 && allocations.empty());
 
     // The 17-byte path needs the internal 512-byte padding buffer; cover allocation and copy failures.
@@ -266,8 +272,10 @@ void TestCtrAlignedAndFailurePath(TestData& data)
 void TestGcmWithoutAad(TestData& data)
 {
     Reset();
-    Check(CannCryptoAes128Gcm(data.input.data(), 17, data.output.data(), 528, data.key.data(), data.nonce.data(),
-                              nullptr, 0, expectedStream) == ACL_SUCCESS);
+    Check(
+        CannCryptoAes128Gcm(
+            data.input.data(), 17, data.output.data(), 528, data.key.data(), data.nonce.data(), nullptr, 0,
+            expectedStream) == ACL_SUCCESS);
     Check(gcmTiling.messageLen == 17 && gcmTiling.totalDataSize == 512 && gcmTiling.aad_len == 0);
     Check(launches == std::vector<int>({1, 2, 3, 4}) && allocations.empty());
 }

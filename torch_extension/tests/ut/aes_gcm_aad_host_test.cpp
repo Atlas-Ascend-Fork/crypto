@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <string>
 
 namespace {
 constexpr size_t kAadSize = 32;
@@ -60,5 +61,13 @@ int main()
     require(
         old_physical_order != expected_logical,
         "regression input does not distinguish physical storage order from logical tensor order");
+    using ascend_ops::AesGcm::copy_gcm_aad_to_host;
+    require(copy_gcm_aad_to_host(base.narrow(0, 0, 0), nullptr, 0) == 0, "empty AAD needs no destination");
+    try {
+        copy_gcm_aad_to_host(base, nullptr, kAadSize);
+        require(false, "non-empty AAD accepted a null destination");
+    } catch (const c10::Error& error) {
+        require(error.msg().find("destination must not be null") != std::string::npos, "unexpected AAD error");
+    }
     return 0;
 }

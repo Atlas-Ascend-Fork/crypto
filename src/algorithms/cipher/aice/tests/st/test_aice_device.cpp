@@ -282,15 +282,15 @@ struct AclSession {
     bool deviceSet = false;
     bool contextCreated = false;
     bool streamCreated = false;
-    bool finalized = false;
+    bool initialized = false;
 
     ~AclSession() { Cleanup(); }
 
     void Cleanup()
     {
-        if (finalized)
+        if (!initialized)
             return;
-        finalized = true;
+        initialized = false;
         if (streamCreated)
             (void)aclrtDestroyStream(stream);
         if (contextCreated)
@@ -306,6 +306,7 @@ struct AclSession {
             std::fprintf(stderr, "failed to initialize ACL runtime\n");
             return false;
         }
+        initialized = true;
         if (aclrtSetDevice(CANN_DEVICE_ID) != ACL_ERROR_NONE) {
             std::fprintf(stderr, "failed to set ACL device\n");
             return false;

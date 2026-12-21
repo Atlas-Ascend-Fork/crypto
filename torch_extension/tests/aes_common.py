@@ -12,6 +12,7 @@
 
 
 import numpy as np
+import pytest
 import torch
 
 
@@ -77,3 +78,21 @@ def _prepare_key_tensor(key16: np.ndarray) -> torch.Tensor:
     rd_keys = _aes128_key_expansion_round_keys(key16)
     key_bytes = rd_keys.tobytes()
     return torch.frombuffer(key_bytes, dtype=torch.uint8)
+
+
+def _check_invalid_input(field, *, gcm=False):
+    operator = torch.ops.ascend_ops.aes_gcm if gcm else torch.ops.ascend_ops.aes128ctr
+    args = {
+        "input": torch.zeros(512, dtype=torch.uint8, device="cpu" if field == "cpu_input" else "npu"),
+        "key": torch.zeros(176, dtype=torch.uint8, device="npu"),
+        "nonce": torch.zeros(12, dtype=torch.uint8),
+    }
+    if gcm:
+        args["aad"] = torch.zeros(16, dtype=torch.uint8)
+    if field == "cpu_input":
+        message = "input must be on an Ascend NPU"
+    else:
+        args[field] = args[field].to(torch.int32)
+        message = f"{field} must be uint8"
+    with pytest.raises(RuntimeError, match=message):
+        operator(**args)

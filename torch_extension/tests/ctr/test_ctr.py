@@ -18,7 +18,7 @@ import ascend_ops
 import pytest
 
 
-from tests.aes_common import _prepare_key_tensor
+from tests.aes_common import _check_invalid_input, _prepare_key_tensor
 
 
 def _aes128_ctr_reference(plaintext_bytes: bytes, key16: bytes, nonce12: bytes) -> bytes:
@@ -36,6 +36,12 @@ def _aes128_ctr_reference(plaintext_bytes: bytes, key16: bytes, nonce12: bytes) 
         pytest.skip("pycryptodome not installed")
     cipher = AES.new(key16, AES.MODE_CTR, nonce=nonce12, initial_value=1)
     return cipher.encrypt(plaintext_bytes)
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("field", ["cpu_input", "input", "key", "nonce"])
+def test_aes128ctr_rejects_invalid_inputs(field):
+    _check_invalid_input(field)
 
 
 def test_aes128ctr_meta_rejects_length_past_kernel_limit():

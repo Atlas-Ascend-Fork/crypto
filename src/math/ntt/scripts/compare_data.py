@@ -16,8 +16,6 @@ import sys
 import numpy as np
 
 LOGGER = logging.getLogger(__name__)
-RELATIVE_TOL = 0
-ABSOLUTE_TOL = 0
 ERROR_TOL = 0
 
 
@@ -40,9 +38,7 @@ def compare_result(output, golden):
     if actual.size == 0 or actual.size != expected.size:
         LOGGER.error("invalid sizes: output=%d, golden=%d", actual.size, expected.size)
         return False
-    matches = np.isclose(actual, expected, rtol=RELATIVE_TOL,
-                         atol=ABSOLUTE_TOL, equal_nan=False)
-    indexes = np.flatnonzero(~matches)
+    indexes = np.flatnonzero(actual != expected)
     error_ratio = float(indexes.size) / expected.size
     if indexes.size:
         log_mismatches(actual, expected, indexes)

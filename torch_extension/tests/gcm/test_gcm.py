@@ -19,7 +19,7 @@ import ascend_ops
 import pytest
 
 
-from tests.aes_common import _prepare_key_tensor
+from tests.aes_common import _check_invalid_input, _prepare_key_tensor
 
 
 def _aes128_gcm_reference(
@@ -46,6 +46,12 @@ def _aes128_gcm_reference(
         cipher.update(aad_bytes)
     ciphertext, tag = cipher.encrypt_and_digest(plaintext_bytes)
     return ciphertext, tag
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("field", ["cpu_input", "input", "key", "nonce", "aad"])
+def test_aes128gcm_rejects_invalid_inputs(field):
+    _check_invalid_input(field, gcm=True)
 
 
 def test_aes128gcm_meta_rejects_length_past_kernel_limit():
