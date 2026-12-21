@@ -66,9 +66,17 @@ inline int64_t SelectTargetCores(int64_t totalBytes, int64_t coreNum)
     return (40 < coreNum) ? 40 : coreNum;
 }
 
-inline int64_t SelectUsedCores(int64_t totalBytes, int64_t totalGroups, int64_t coreNum)
+constexpr uint32_t kC8ForwardTileGroups = 220U;
+
+inline int64_t SelectUsedCores(int64_t totalGroups, int64_t channels, bool isInverse, int64_t coreNum)
 {
-    const int64_t targetCores = SelectTargetCores(totalBytes, coreNum);
+    const int64_t totalBytes = totalGroups * 32 * channels;
+    int64_t targetCores = SelectTargetCores(totalBytes, coreNum);
+    // Use the full AIV grid for large C8 streams or when the forward slice exceeds one UB tile.
+    if (channels == 8 &&
+        (totalBytes > 4 * 1024 * 1024 || (!isInverse && totalGroups > targetCores * kC8ForwardTileGroups))) {
+        targetCores = 40;
+    }
     int64_t usedCores = (targetCores < coreNum) ? targetCores : coreNum;
     if (usedCores > totalGroups) {
         usedCores = totalGroups;

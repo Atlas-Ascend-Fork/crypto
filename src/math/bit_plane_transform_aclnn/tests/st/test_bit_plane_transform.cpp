@@ -182,6 +182,12 @@ bool RunAllCases(aclrtStream stream)
             passed += 2U;
         }
     }
+    for (uint32_t n : {65535U, 168961U, 281601U, 1048576U}) {
+        if (!VerifyCase(stream, n, 8U, false) || !VerifyCase(stream, n, 8U, true)) {
+            return false;
+        }
+        passed += 2U;
+    }
     std::cout << passed << " BitPlaneTransform device differential cases passed.\n";
     return true;
 }

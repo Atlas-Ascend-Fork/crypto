@@ -43,7 +43,16 @@ public:
         this->xGm_.SetGlobalBuffer(reinterpret_cast<__gm__ uint8_t*>(x));
         this->yGm_.SetGlobalBuffer(reinterpret_cast<__gm__ uint8_t*>(y));
 
-        if constexpr (Cfg::kSingleOnlyKey) {
+        if constexpr (Cfg::kUseC8Fwd64B) {
+            while (myGroups > Cfg::kSingleLimit) {
+                this->RunSingleTile(gBegin, Cfg::kSingleLimit, validRows, totalGroups);
+                // The next tile reuses the same input, work and output buffers.
+                PipeBarrier<PIPE_ALL>();
+                gBegin += Cfg::kSingleLimit;
+                myGroups -= Cfg::kSingleLimit;
+            }
+            this->RunSingleTile(gBegin, myGroups, validRows, totalGroups);
+        } else if constexpr (Cfg::kSingleOnlyKey) {
             if (__builtin_expect(myGroups <= Cfg::kSingleLimit, 1)) {
                 this->RunSingleTile(gBegin, myGroups, validRows, totalGroups);
             } else {

@@ -128,18 +128,10 @@ private:
         }
         if constexpr (C_VAL == 8U) {
             const uint32_t validBytes = validTileRows * C_VAL;
-            const uint32_t alignedBytes = validBytes & ~31U;
-            const uint32_t remBytes = validBytes & 31U;
-            if (alignedBytes > 0U) {
-                LocalTensor<uint8_t> alignedUb = BindUb<uint8_t>(inOff, alignedBytes);
-                DataCopy(alignedUb, xGm_[gmOff], DataCopyParams{1U, static_cast<uint16_t>(alignedBytes >> 5U), 0U, 0U});
-            }
-            if (remBytes > 0U) {
-                LocalTensor<uint8_t> tailUb = BindUb<uint8_t>(inOff + alignedBytes, 32U);
-                DataCopyPad(
-                    tailUb, xGm_[gmOff + alignedBytes], DataCopyExtParams{1U, remBytes, 0U, 0U, 0U},
-                    DataCopyPadExtParams<uint8_t>{false, 0U, 0U, 0U});
-            }
+            const uint8_t rightPad = static_cast<uint8_t>((0U - validBytes) & 31U);
+            DataCopyPad(
+                BindUb<uint8_t>(inOff, curGroups * Cfg::kGroupBytes), xGm_[gmOff],
+                DataCopyExtParams{1U, validBytes, 0U, 0U, 0U}, DataCopyPadExtParams<uint8_t>{true, 0U, rightPad, 0U});
             return;
         }
         CopyGmToUbNoPadSplitCold(inOff, curGroups * Cfg::kGroupBytes, xGm_, gmOff, validTileRows * C_VAL);
@@ -149,7 +141,8 @@ private:
         uint32_t inOff, uint32_t validBytes, uint32_t fullBytes) const
     {
         if constexpr (C_VAL == 8U) {
-            if (validBytes >= fullBytes) {
+            // The input DMA has already cleared the rest of the last 32-byte block.
+            if (fullBytes - validBytes < 32U) {
                 return;
             }
             const uint32_t winStart = fullBytes - 256U;

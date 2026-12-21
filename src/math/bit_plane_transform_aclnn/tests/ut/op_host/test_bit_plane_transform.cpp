@@ -158,11 +158,11 @@ void UnpackHostAssignment(
     }
 }
 
-bool CheckTilingForShape(int64_t nRows, int64_t channels, int64_t coreNum)
+bool CheckTilingForShape(int64_t nRows, int64_t channels, int64_t coreNum, bool isInverse)
 {
     const int64_t groups = (nRows + 31) / 32;
     const int64_t totalBytes = groups * 32 * channels;
-    const int64_t usedCores = BitPlaneHostUtil::SelectUsedCores(totalBytes, groups, coreNum);
+    const int64_t usedCores = BitPlaneHostUtil::SelectUsedCores(groups, channels, isInverse, coreNum);
     const int64_t chunkG = BitPlaneHostUtil::SelectChunkGroups(totalBytes, groups, channels, usedCores);
     if (usedCores < 1 || usedCores > coreNum || usedCores > groups || chunkG < 1) {
         return false;
@@ -193,7 +193,7 @@ bool CheckTilingForChannel(int64_t channels)
     constexpr int64_t kRows[] = {1, 31, 32, 33, 64, 513, 4096, 65537, 1048576};
     for (int64_t cores : kCores) {
         for (int64_t n : kRows) {
-            if (!CheckTilingForShape(n, channels, cores)) {
+            if (!CheckTilingForShape(n, channels, cores, false) || !CheckTilingForShape(n, channels, cores, true)) {
                 std::cerr << "Tiling invariant failed for N=" << n << " C=" << channels << " cores=" << cores << '\n';
                 return false;
             }
@@ -210,6 +210,14 @@ bool CheckTilingInvariants()
     static_assert(BitPlaneHostUtil::SafeDivI64(10, 0) == 0);
     static_assert(BitPlaneHostUtil::SafeModI64(10, 0) == 0);
     static_assert(BitPlaneHostUtil::SafeCeilDivU32(33U, 32U) == 2U);
+
+    using BitPlaneHostUtil::SelectUsedCores;
+    if (SelectUsedCores(5280, 8, false, 40) != 24 || SelectUsedCores(5281, 8, false, 40) != 40 ||
+        SelectUsedCores(5281, 8, true, 40) != 24 || SelectUsedCores(32768, 8, true, 40) != 40 ||
+        SelectUsedCores(32768, 8, true, 24) != 24) {
+        std::cerr << "C8 partition did not use the available vector cores\n";
+        return false;
+    }
 
     constexpr int64_t kChannels[] = {1, 4, 8, 16, 32};
     for (int64_t c : kChannels) {

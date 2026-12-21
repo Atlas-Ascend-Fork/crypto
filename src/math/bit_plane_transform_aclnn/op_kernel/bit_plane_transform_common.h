@@ -277,7 +277,8 @@ struct BitPlaneArenaConfig {
     static constexpr uint32_t kTileBytes = kFullTileUnits * 1024U;
     static constexpr uint32_t kSlotPadBytes = kUsePadHalfS135 ? 512U : 0U;
     static constexpr uint32_t kMaxTileGroups = kTileBytes / kGroupBytes;
-    static constexpr uint32_t kMaxSingle56KGrp = (C_VAL == 4U) ? 440U : (kUseC8Fwd64B ? 220U : kMaxTileGroups);
+    static constexpr uint32_t kMaxSingle56KGrp =
+        (C_VAL == 4U) ? 440U : (kUseC8Fwd64B ? BitPlaneHostUtil::kC8ForwardTileGroups : kMaxTileGroups);
     static constexpr uint32_t kSingleLimit = kUseS56Single ? kMaxSingle56KGrp : kMaxTileGroups;
 
     // Unified 48-Bank / 3-Macro-Bank Zero-Spill Arena (31U / 29U)

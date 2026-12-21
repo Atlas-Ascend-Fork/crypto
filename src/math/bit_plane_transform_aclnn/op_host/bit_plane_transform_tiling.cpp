@@ -137,7 +137,7 @@ static ge::graphStatus BitPlaneTransformTilingFunc(gert::TilingContext* context)
     }
 
     const int64_t totalBytes = shape.groups * 32 * shape.channels;
-    const int64_t usedCores = BitPlaneHostUtil::SelectUsedCores(totalBytes, shape.groups, coreNum);
+    const int64_t usedCores = BitPlaneHostUtil::SelectUsedCores(shape.groups, shape.channels, shape.isInverse, coreNum);
     const int64_t chunkG = BitPlaneHostUtil::SelectChunkGroups(totalBytes, shape.groups, shape.channels, usedCores);
 
     BitPlaneTransformTilingData* tiling = context->GetTilingData<BitPlaneTransformTilingData>();
