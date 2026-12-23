@@ -14,6 +14,10 @@ English | [简体中文](README.md)
 
 ## 🔥 Latest News
 
+- [2026/12] Added `Gf2kMulSquare` for batched multiplication and squaring over `GF(2^8)` and `GF(2^128)`.
+- [2026/12] Added `BitPlaneTransform` for lossless conversion between byte matrices and bit planes.
+- [2026/12] Added experimental `ML-KEM` and `ML-DSA` batch kernels for Ascend 950.
+- [2026/12] Added `Gf2Poly` for batched carryless multiplication, modular reduction, and modular multiplication of binary polynomials.
 - [2026/12] Added the `SM4` operator for batched encryption and decryption on the device in five modes.
 - [2026/12] Added `SM2` batch APIs for signing, verification, encryption, and decryption.
 - [2026/11] Added support for computing `SM3` message digests in batches on the device.
