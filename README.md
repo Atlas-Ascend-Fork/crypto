@@ -93,8 +93,7 @@ cmake --build build/host-example --parallel
 crypto/
 ├── include/cann_crypto/   # 对外稳定 C ABI，唯一承诺兼容性的接口边界
 ├── src/
-│   ├── api/               # SM2、SM3 公共 C 接口实现
-│   ├── core/              # 跨组件共用的地址范围和缓冲区校验
+│   ├── common/            # 跨组件复用的设备端头文件，提供编译限定符与内存清零函数
 │   ├── math/              # 256 位整数与模运算、椭圆曲线、NTT/RNS 和 32 位向量运算
 │   ├── primitives/        # 密码原语：分组密码、流密码和置换等基础实现
 │   └── algorithms/        # 算法服务：按散列、加密、签名等用途组织
@@ -106,7 +105,7 @@ crypto/
 └── build.sh               # 构建与测试入口
 ```
 
-分层依赖只能向下：`algorithms/` 与 `primitives/` 不实现数学运算，需要时下沉到 `math/`；算法族之间不互相依赖。各目录下的 `README.md` 说明该层的职责与约束。
+分层依赖只能向下：`algorithms/` 与 `primitives/` 不实现数学运算，需要时下沉到 `math/`；算法族之间不互相依赖。
 
 ## 📖学习教程
 

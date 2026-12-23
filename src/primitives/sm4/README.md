@@ -69,4 +69,4 @@ cmake --install build/sm4-npu --prefix "$PWD/install/sm4"
 
 测试使用 OpenSSL，设备安装库链接 CANN 与系统运行库。使用 `find_package(CannCryptoSm4 1 CONFIG REQUIRED)` 后链接 `CannCrypto::sm4`。正式五模式库使用 ABI 1（Linux SONAME 为 `libcann_crypto_sm4.so.1`）。C 源码调用名称不变；链接符号带 `V1` 后缀，避免旧实验库被误链接。头文件、构建配置和动态库须配套安装。
 
-测试覆盖标准向量、S-box 全输入（每个字节通道）、OpenSSL 差分、参数及缓冲边界、五模式多消息、同批 CTR 回绕隔离和 Host 任务提交故障注入。
+[端到端测试](tests/st/test_sm4.cpp)覆盖标准向量、S-box 全输入（每个字节通道）、OpenSSL 差分、参数及缓冲边界、五模式多消息和同批 CTR 回绕隔离。[Host 运行时单测](tests/ut/op_host/test_sm4_runtime.cpp)覆盖任务提交故障注入。

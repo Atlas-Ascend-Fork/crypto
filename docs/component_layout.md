@@ -18,10 +18,12 @@ src/.../<组件>/
 ├── docs/
 ├── CMakeLists.txt
 ├── README.md
-└── README_en.md
+└── README_en.md      # 可选英文版
 ```
 
-只有存在相应实现时才创建目录。[公共头文件](../include/cann_crypto/)定义对外承诺兼容的 C ABI，各组件的头文件说明描述符布局与初始化要求。
+只有存在相应实现时才创建目录。Host 与 Kernel 共用的内部类型、常量或计算代码可放在组件根目录。
+[公共头文件](../include/cann_crypto/)定义对外承诺兼容的 C ABI，说明描述符布局与初始化要求。
+对应组件的 `op_host/` 实现公共 C 接口并校验调用参数。
 普通 Host 源码使用 `.cpp`；现有 Kernel `.cpp` 通过 CANN 构建规则编译，
 新 ASC 编译单元可以使用 `.asc`。目录迁移不要求改变编译模式或合并实现文件。
 

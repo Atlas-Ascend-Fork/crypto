@@ -9,7 +9,7 @@
 | crypto_public_headers_test | 公共接口可作为纯 C 编译 | C11 |
 | keccak_golden / keccak_reference_kat | 已知答案及纯 C 参考实现 | Python / C11 |
 | keccak_permutation_model | 向量置换算术模型与纯 C 参考比较 | C++17 |
-| keccak_build_tools | Host-only 配置、Kernel UT 超时与 GTest ABI 检查 | CMake / Python |
+| [keccak_build_tools](ut/test_build.py) | Host-only 配置、Kernel UT 超时与 GTest ABI 检查 | CMake / Python |
 | keccak_kernel_ut | 实际 Kernel 的 CPU 模拟与独立参考比较 | GTest、tikicpulib |
 | st/test_keccak.cpp | kernel 直调与纯 C 参考逐字节比较 | CANN、A2 或 A3 |
 

@@ -71,8 +71,7 @@
 ```text
 ${component}                          # 组件名，如 chacha20_poly1305
 ├── ${component}_internal.h           # 中性类型的内部接口
-├── ${component}_launch.cpp           # kernel 组合与变体选择
-├── op_host/                          # 算子定义、infershape、tiling
+├── op_host/                          # 公开 C 接口实现、参数校验、tiling 与 Host 调度
 ├── op_kernel/                        # Ascend C 实现
 ├── tests/                            # 单元测试与参考实现比对
 ├── docs/                             # 接口说明与编译说明
@@ -80,6 +79,8 @@ ${component}                          # 组件名，如 chacha20_poly1305
 ├── CMakeLists.txt
 └── README.md                         # 必选
 ```
+
+Host 与 Kernel 的职责及测试目录见[组件组织约定](docs/component_layout.md)。
 
 `op_api/` 为可选。采用 opaque 密钥、变长批处理或逐条状态返回的算法，Tensor 语义不自然，可不提供 aclnn 直调接口；目录缺省即表示暂不支持。
 
@@ -94,7 +95,7 @@ ${component}                          # 组件名，如 chacha20_poly1305
 | 类型 | 要求 |
 | --- | --- |
 | 代码 | Kernel 实现、Host 侧 tiling、单元测试 |
-| 文档 | 组件 `README.md` 为必选，需注明算法状态与已实现的参数集 |
+| 文档 | 组件 `README.md` 为必选，需注明算法状态与已实现的参数集。英文版 `README_en.md` 按需提供 |
 | 正确性 | 需提供已知答案测试（KAT），并与独立参考实现做差分测试 |
 | 版权声明 | 新建源文件需添加版权与许可证声明头，见下 |
 

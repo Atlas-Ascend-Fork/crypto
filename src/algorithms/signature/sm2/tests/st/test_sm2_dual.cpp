@@ -11,8 +11,8 @@
 #include "cann_crypto/sm2.h"
 #include "../../sm2_internal.h"
 #include "../../../../../primitives/sm2/verify_status_map.h"
-#include "../vectors/verify_vectors.h"
-#include "../npu/vectors/message_fixtures.h"
+#include "../assets/vectors/verify_vectors.h"
+#include "../assets/vectors/message_fixtures.h"
 #include <algorithm>
 #include <array>
 #include <cstring>
@@ -25,7 +25,7 @@
 #if !defined(SM2_DUAL_HOST_MODEL)
 #include "acl/acl.h"
 #else
-#include "../model/faults.h"
+#include "../ut/op_kernel/faults.h"
 #endif
 namespace {
 struct VerifyCase {

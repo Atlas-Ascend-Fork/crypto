@@ -6,10 +6,10 @@
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 
-add_executable(sm3_api_validation ut/op_host/test_sm3_api_validation.cpp "${SM3_REPO_ROOT}/src/api/sm3.cpp")
+add_executable(sm3_api_validation ut/op_host/test_sm3_api_validation.cpp ../op_host/sm3_api.cpp)
 target_compile_features(sm3_api_validation PRIVATE cxx_std_17)
 target_compile_definitions(sm3_api_validation PRIVATE CANN_CRYPTO_SM3_BUILDING=1)
-target_include_directories(sm3_api_validation PRIVATE "${SM3_REPO_ROOT}/include" "${CMAKE_CURRENT_SOURCE_DIR}/..")
+target_include_directories(sm3_api_validation PRIVATE "${SM3_REPO_ROOT}/include" "${CMAKE_CURRENT_SOURCE_DIR}/../op_host")
 add_test(NAME sm3_api_validation COMMAND sm3_api_validation)
 
 if(NOT CANN_BUILD_DEVICE)

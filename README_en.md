@@ -93,8 +93,7 @@ cmake --build build/host-example --parallel
 crypto/
 ├── include/cann_crypto/   # Stable public C ABI; the only interface boundary with a compatibility promise
 ├── src/
-│   ├── api/               # Public C entry points for SM2 and SM3
-│   ├── core/              # Shared address range and buffer checks
+│   ├── common/            # Shared device headers for compiler qualifiers and memory zeroing
 │   ├── math/              # 256-bit integers and modular arithmetic, elliptic curves, NTT/RNS, and 32-bit vector operations
 │   ├── primitives/        # Cryptographic primitives: block ciphers, stream ciphers, permutations, and related building blocks
 │   └── algorithms/        # Algorithm services: organized by use, including hashing, encryption, and signing
@@ -106,7 +105,7 @@ crypto/
 └── build.sh               # Unified build and test entry point
 ```
 
-Dependencies flow only downward: `algorithms/` and `primitives/` do not implement mathematical operations themselves and instead use `math/`; algorithm families do not depend on one another. Each directory's README describes its responsibilities and constraints.
+Dependencies flow only downward: `algorithms/` and `primitives/` do not implement mathematical operations themselves and instead use `math/`; algorithm families do not depend on one another.
 
 ## 📖 Guides
 

@@ -9,7 +9,7 @@ English | [简体中文](README.md)
 | crypto_public_headers_test | Public interfaces compile as pure C | C11 |
 | keccak_golden / keccak_reference_kat | Known answers and the pure C reference implementation | Python / C11 |
 | keccak_permutation_model | Vector permutation arithmetic model compared with the pure C reference | C++17 |
-| keccak_build_tools | Host-only configuration, Kernel UT timeouts, and GTest ABI checks | CMake / Python |
+| [keccak_build_tools](ut/test_build.py) | Host-only configuration, Kernel UT timeouts, and GTest ABI checks | CMake / Python |
 | keccak_kernel_ut | CPU simulation of the actual kernel compared with an independent reference | GTest, tikicpulib |
 | st/test_keccak.cpp | Byte-for-byte comparison of direct kernel results with the pure C reference | CANN, A2 or A3 |
 

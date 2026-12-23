@@ -8,7 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "cann_crypto/sm3.h"
-#include "../sm3_internal.h"
+#include "sm3_internal.h"
 #include "acl/acl.h"
 #include "tiling/platform/platform_ascendc.h"
 #include <algorithm>

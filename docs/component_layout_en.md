@@ -19,10 +19,14 @@ src/.../<component>/
 ├── docs/
 ├── CMakeLists.txt
 ├── README.md
-└── README_en.md
+└── README_en.md      # Optional English translation
 ```
 
-Create directories only when their implementation exists. The [public headers](../include/cann_crypto/) define the C ABI covered by the compatibility guarantee. Each component header specifies its descriptor layout and initialization requirements. Ordinary Host sources use `.cpp`; existing Kernel `.cpp` files
+Create directories only when their implementation exists. Internal types, constants and arithmetic
+used by both Host and Kernel may live in the component root. The [public headers](../include/cann_crypto/)
+define the stable C ABI, descriptor layouts and initialization requirements. Each component
+implements its public C interfaces and validates their arguments in `op_host/`.
+Ordinary Host sources use `.cpp`; existing Kernel `.cpp` files
 use CANN build rules, and new ASC translation units may use `.asc`. Moving files does not
 require changing compilation modes or merging implementation files.
 

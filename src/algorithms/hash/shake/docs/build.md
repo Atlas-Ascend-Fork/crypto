@@ -58,7 +58,7 @@ A2、A3 均使用 `dav-2201` 架构，运行时查询当前设备的 AIV 核数�
 在相应构建目录完成设备测试后执行，无需设置自定义 OPP 路径：
 
 ```bash
-python3 tests/stress.py --build-dir build/device --device 0 --runs 100
+python3 tests/st/stress.py --build-dir build/device --device 0 --runs 100
 ```
 
 A3 将目录替换为 `build/device-a3`。每轮执行 SHAKE128、SHAKE256 各两个代表参数用例；全部成功时输出 `STRESS_RESULT=100/100`。

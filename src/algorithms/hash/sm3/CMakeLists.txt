@@ -28,7 +28,7 @@ crypto_check_soc(SM3 ascend910b)
 crypto_enable_asc()
 option(CANN_SM3_SCALAR_ONLY "Use the scalar word backend for all batches" OFF)
 set(SM3_VECTOR_TILE 128 CACHE STRING "Messages per vector tile (32, 64, 128 or 256)")
-add_library(cann_crypto_sm3_service SHARED "${SM3_REPO_ROOT}/src/api/sm3.cpp")
+add_library(cann_crypto_sm3_service SHARED op_host/sm3_api.cpp)
 add_library(CannCrypto::sm3 ALIAS cann_crypto_sm3_service)
 target_compile_features(cann_crypto_sm3_service PRIVATE cxx_std_17)
 target_compile_definitions(cann_crypto_sm3_service PRIVATE CANN_CRYPTO_SM3_BUILDING=1

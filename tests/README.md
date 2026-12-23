@@ -9,7 +9,7 @@ UT / ST 表示测试范围，Host / Kernel 表示被测代码层，两者分别�
 | [`tests/ut/common/`](ut/common/) | 构建参数、组件与测试筛选、NTT 性能基线输入 | Python、pytest；无需设备 |
 | 组件 `tests/ut/op_host/` | 参数校验、Tiling、调度、运行时 mock | C/C++、Python；无需设备 |
 | 组件 `tests/ut/op_kernel/` | Keccak、SHAKE 和 NTT 的 CPU Kernel UT | CANN tikicpulib、ABI 匹配的 GTest；无需设备 |
-| 组件设备测试（通常在 `tests/st/`） | 通过公开接口执行真实 Kernel 并比较 golden | CANN 与昇腾设备 |
+| 组件 `tests/st/` | 通过公开接口执行真实 Kernel 并比较 golden | CANN 与昇腾设备 |
 | 组件 `tests/assets/` | 独立参考实现、固定向量和数据 | 由测试使用 |
 
 在仓库根目录运行：
@@ -22,7 +22,7 @@ bash build.sh --st             # 设备 ST
 bash build.sh -u               # 全部单元测试层次，不含 ST
 ```
 
-仓库统一入口使用 `ctest --test-dir`，需要 CMake/CTest 3.20 或更高版本。
+仓库统一入口在各构建目录内运行 CTest。SM2 和 ec256 的 `tests/ut/op_kernel/` 还包含纯 C++ 模型测试，由 Host CTest 或[跨组件模型](device_model/)工程运行。
 
 CTest 组件的 Host 路径排除 `device`、`kernel_ut` 标签；CPU Kernel UT 启用
 `CANN_BUILD_CPU_DEBUG_TESTS=ON` 并只选择 `kernel_ut`；设备 ST 选择 `device`。

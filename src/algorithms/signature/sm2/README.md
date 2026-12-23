@@ -18,7 +18,7 @@ Blob、Output、Results 三种描述符自身始终在 Host，其 data 所在位
 
 [接口与 v2 迁移](docs/api.md) · [CPU 辅助边界](docs/dual-api.md) · [构建与复现](docs/build.md) · [安装后 C 示例](examples/README.md)
 
-`src/api/sm2.cpp` 共用容量/对齐/重叠检查，再生成库内的 BatchRequest 快照。这个内部对象不是公共兼容接口，也不把新记录扩成 224 字节 GM 缓冲。`primitives/sm2` 统一 ABI 偏移、状态、私钥调度、签名/KDF/加解密及设备 ZA；整数/曲线层和 SM3 内部核心继续复用。公开验签保持向量路径，秘密标量保持固定循环 Montgomery/点运算；本轮没有改写数学层。
+[`op_host/sm2_api.cpp`](op_host/sm2_api.cpp) 共用容量/对齐/重叠检查，再生成库内的 BatchRequest 快照。这个内部对象不是公共兼容接口，也不把新记录扩成 224 字节 GM 缓冲。`primitives/sm2` 统一 ABI 偏移、状态、私钥调度、签名/KDF/加解密及设备 ZA；整数/曲线层和 SM3 内部核心继续复用。公开验签保持向量路径，秘密标量保持固定循环 Montgomery/点运算；本轮没有改写数学层。
 
 组件入口仍在 signature/sm2，cipher/sm2 仅转接同一组件。原生密钥生成、密钥交换和 Cube+RNS 不在范围。
 

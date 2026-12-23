@@ -58,7 +58,7 @@ Both A2 and A3 use the `dav-2201` architecture. The current device's AIV core co
 Run after completing device tests in the corresponding build directory. No custom OPP path is needed:
 
 ```bash
-python3 tests/stress.py --build-dir build/device --device 0 --runs 100
+python3 tests/st/stress.py --build-dir build/device --device 0 --runs 100
 ```
 
 For A3, use directory `build/device-a3`. Each iteration executes two representative cases for each of SHAKE128 and SHAKE256; `STRESS_RESULT=100/100` is printed when all iterations pass.

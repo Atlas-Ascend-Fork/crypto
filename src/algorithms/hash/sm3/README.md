@@ -14,4 +14,4 @@ cmake --build build-sm3-example
 ./build-sm3-example/sm3_consumer
 ```
 
-接口约定见 [API](docs/api.md)。
+接口约定见 [API](docs/api.md)，参数校验和调用入口见 [Host 实现](op_host/sm3_api.cpp)。

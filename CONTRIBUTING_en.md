@@ -71,8 +71,7 @@ New component directories follow the lowercase-with-underscores convention in th
 ```text
 ${component}                          # Component name, such as chacha20_poly1305
 ├── ${component}_internal.h           # Internal interface with neutral types
-├── ${component}_launch.cpp           # Kernel composition and variant selection
-├── op_host/                          # Operator definition, InferShape, and Tiling
+├── op_host/                          # Public C API implementation, validation, tiling and Host dispatch
 ├── op_kernel/                        # Ascend C implementation
 ├── tests/                            # Unit tests and reference comparisons
 ├── docs/                             # Interface and build documentation
@@ -80,6 +79,8 @@ ${component}                          # Component name, such as chacha20_poly130
 ├── CMakeLists.txt
 └── README.md                         # Required
 ```
+
+See the [component layout](docs/component_layout_en.md) for Host and Kernel responsibilities and test directories.
 
 `op_api/` is optional. For algorithms with opaque keys, variable-length batches, or per-item status returns, tensor semantics may be unnatural; a direct aclnn entry point is not required. Its absence means direct aclnn calls are not yet supported.
 
@@ -94,7 +95,7 @@ Component directory naming:
 | Type | Requirement |
 | --- | --- |
 | Code | Kernel implementation, Host-side Tiling, and unit tests |
-| Documentation | A component `README.md` is required and must state algorithm status and implemented parameter sets |
+| Documentation | A component `README.md` is required and must state algorithm status and implemented parameter sets. The English translation (`README_en.md`) is optional. |
 | Correctness | Known-answer tests (KATs) and differential tests against an independent reference implementation |
 | Copyright | New source files must have a copyright and license header; see below |
 
