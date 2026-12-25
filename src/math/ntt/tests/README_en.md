@@ -9,9 +9,11 @@ UT validates independent units; ST exercises data generation, device launch, and
 | `ut/op_host/` / `ntt_host` | Parameters, Tiling, workspace, and backend call contracts | C++17; `ut;host_ut` |
 | `ut/op_host/` / `ntt_data` | Generator goldens, invalid inputs, and generic/PQC layout agreement with production Host Tiling | Python 3.9+, C++17; `ut;host_ut` |
 | `ut/op_host/` / `ntt_runner` | CLI arguments, SDK selection, and compatibility entry point | Python 3.9+; `ut;host_ut` |
+| `ut/op_host/` / `ntt_fhe_host` | 31-bit FHE NTT/INTT parameter validation, routing, host simulation, and negacyclic convolution | C++17; `ut;host_ut` |
+| `ut/op_host/` / `ntt_fhe_codegen` | FHE NTT KAT golden digests, Vector SSA epilogue verification, and UB budget checks | Python 3.9+, C++17; `ut;host_ut` |
 | `ut/op_kernel/` / `ntt_kernel_ut` | CPU debugging of the actual mixed Cube/Vector kernel, with 13 golden cases and a Tiling copy case | CANN tikicpulib, ABI=0 GTest; `ut;kernel_ut` |
-| `st/` / `ntt_device_*` | Full ML-KEM, ML-DSA, and RNS output checks and launch error reporting; `run.sh` remains a standalone entry | CANN, NPU; `st;device` |
-| `assets/ntt_data_golden.json` | Fixed-seed generator and matrix digests | Read by `ntt_data` |
+| `st/` / `ntt_device_*`, `ntt_fhe_device_*` | Full ML-KEM, ML-DSA, 28-bit RNS, and 31-bit FHE (default, Ring Handoff, Limb-Grid) device checks; `run.sh` remains a standalone entry | CANN, NPU; `st;device` |
+| `assets/ntt_data_golden.json`, `ntt_fhe_kat_golden.json` | Fixed-seed generator/matrix digests and FHE NTT KAT digests | Read by `ntt_data` and `ntt_fhe_codegen` |
 
 Run all commands below from the repository root.
 

@@ -9,9 +9,11 @@
 | `ut/op_host/` / `ntt_host` | 参数、Tiling、workspace 和后端调用契约 | C++17；`ut;host_ut` |
 | `ut/op_host/` / `ntt_data` | 生成器 golden、非法输入、通用/PQC 布局与实际 Host Tiling 一致性 | Python 3.9+、C++17；`ut;host_ut` |
 | `ut/op_host/` / `ntt_runner` | CLI 参数、SDK 选择和兼容入口 | Python 3.9+；`ut;host_ut` |
+| `ut/op_host/` / `ntt_fhe_host` | 31-bit FHE NTT/INTT 参数校验、路由、仿真正确性与负循环卷积 | C++17；`ut;host_ut` |
+| `ut/op_host/` / `ntt_fhe_codegen` | FHE NTT KAT 黄金摘要、Vector SSA epilogue 正确性与 UB 预算校验 | Python 3.9+、C++17；`ut;host_ut` |
 | `ut/op_kernel/` / `ntt_kernel_ut` | 实际混合 Cube/Vector Kernel 的 CPU 调测，13 组 golden 用例及 Tiling 拷贝用例 | CANN tikicpulib、ABI=0 GTest；`ut;kernel_ut` |
-| `st/` / `ntt_device_*` | ML-KEM、ML-DSA、RNS 完整输出与启动错误返回；`run.sh` 保留独立入口 | CANN、NPU；`st;device` |
-| `assets/ntt_data_golden.json` | 固定种子的生成器摘要和矩阵摘要 | 由 `ntt_data` 读取 |
+| `st/` / `ntt_device_*`、`ntt_fhe_device_*` | ML-KEM、ML-DSA、28-bit RNS 与 31-bit FHE（默认、Ring Handoff、Limb-Grid）设备端到端测试；`run.sh` 保留独立入口 | CANN、NPU；`st;device` |
+| `assets/ntt_data_golden.json`、`ntt_fhe_kat_golden.json` | 固定种子的生成器摘要、矩阵摘要与 FHE NTT KAT 摘要 | 由 `ntt_data` 与 `ntt_fhe_codegen` 读取 |
 
 以下命令均从仓库根目录执行。
 

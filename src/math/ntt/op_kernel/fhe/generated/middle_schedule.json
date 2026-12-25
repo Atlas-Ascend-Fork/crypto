@@ -1,0 +1,104 @@
+{
+  "allocated_vectors": 9,
+  "barriers": 12,
+  "hoisted": false,
+  "instructions": 34,
+  "mode": "dependency",
+  "scratch_vectors": 12,
+  "slots": {
+    "carried1": 2,
+    "carried2": 3,
+    "carried3": 4,
+    "carry1": 1,
+    "carry2": 0,
+    "carry3": 0,
+    "hi": 1,
+    "highPair": 2,
+    "lo": 5,
+    "lowPair": 5,
+    "piece0": 5,
+    "piece1": 1,
+    "piece2": 2,
+    "piece3": 0,
+    "raw0": 0,
+    "raw1": 2,
+    "raw2": 3,
+    "raw3": 4,
+    "row0": 0,
+    "row1": 2,
+    "row2": 3,
+    "row3": 4,
+    "scaled0": 5,
+    "scaled1": 6,
+    "scaled2": 7,
+    "scaled3": 8,
+    "tableScale0": 1,
+    "top0": 5,
+    "top1": 1,
+    "top2": 2,
+    "word0": 0,
+    "word1": 2,
+    "word2": 3,
+    "word3": 4
+  },
+  "stages": [
+    [
+      "raw0",
+      "tableScale0",
+      "raw1",
+      "raw2",
+      "raw3"
+    ],
+    [
+      "scaled0",
+      "row0",
+      "scaled1",
+      "row1",
+      "scaled2",
+      "row2",
+      "scaled3",
+      "row3"
+    ],
+    [
+      "word0",
+      "word1",
+      "word2",
+      "word3"
+    ],
+    [
+      "carry1",
+      "top0"
+    ],
+    [
+      "carried1",
+      "piece0"
+    ],
+    [
+      "carry2",
+      "top1"
+    ],
+    [
+      "carried2",
+      "piece1"
+    ],
+    [
+      "carry3",
+      "top2",
+      "lowPair"
+    ],
+    [
+      "carried3",
+      "piece2"
+    ],
+    [
+      "piece3",
+      "hi"
+    ],
+    [
+      "highPair"
+    ],
+    [
+      "lo"
+    ]
+  ]
+}

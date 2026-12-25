@@ -8,15 +8,15 @@ The NTT component uses native Ascend C kernel launch. The Host prepares paramete
 
 | Directory | Responsibility |
 | --- | --- |
-| `op_host/` | Parameter and buffer checks, Tiling, runtime launch, internal C++ interface, and data layout utilities |
-| `op_kernel/` | Kernel entry, Cube/Vector computation, PQC paths, stage scheduling, and shared Tiling data |
-| `tests/ut/op_host/` | Host, data generator, and command-line regressions without CANN |
+| `op_host/` | Parameter and buffer checks, Tiling, runtime launch, internal C++ interfaces (`ntt_internal.h` / `ntt_fhe_internal.h`), 31-bit FHE C ABI (`ntt_fhe_ops.h`), and data layout utilities |
+| `op_kernel/` | Generic/PQC kernel entry and implementations; `op_kernel/fhe/` contains 31-bit negacyclic FHE NTT/INTT Scalar/Vector/Cube/MIX kernels, `.asc` launch wrappers, and pre-generated schedule headers (`op_kernel/fhe/generated/`) |
+| `tests/ut/op_host/` | Host, data generator, command-line regressions, and FHE NTT/INTT KAT/SSA codegen tests without CANN |
 | `tests/ut/op_kernel/` | CPU unit tests executing the actual kernel with tikicpulib |
-| `tests/st/` | Device end-to-end correctness test entry through the native interface |
-| `tests/assets/` | Fixed golden digests for the data generators |
-| `examples/` | Device memory, stream management, and native API example |
-| `scripts/` | Data generation, comparison, and performance acceptance scripts shared by examples and tests |
-| `cmake/` | Device build, installation, and packaging |
+| `tests/st/` | Device end-to-end correctness test entry covering PQC/28-bit RNS and 31-bit FHE NTT/INTT |
+| `tests/assets/` | Fixed golden digests (`ntt_data_golden.json` and `ntt_fhe_kat_golden.json`) |
+| `examples/` | Device memory, stream management, and native API examples (`main.cpp` and `fhe_main.cpp`) |
+| `scripts/` | Data generation, comparison, and performance acceptance scripts; `scripts/fhe_codegen/` holds the FHE Vector SSA schedule generator |
+| `cmake/` | Device build, installation, and packaging (CANN 9.0+ native ASC and CANN 8.3 `ascendc.cmake` for FHE) |
 
 `op_kernel/ntt.cpp` is a thin entry point. Implementations remain separated by responsibility: `ntt_device_pqc.hpp` handles PQC paths, `ntt_device_subntt.hpp` handles sub-NTTs, `ntt_device_phase2.hpp` handles the second four-step stage, and `ntt_device_merge.hpp` handles merging. These implementations do not need to be concatenated into one file.
 
@@ -62,3 +62,11 @@ ls build/ntt-install/include/cann_crypto/ntt/ntt_internal.h
 ```
 
 See the [test guide](tests/README_en.md) for complete validation commands and dependencies. Performance acceptance continues to use `scripts/kem_entry.sh`, `scripts/dsa_entry.sh`, and `scripts/rns_entry.sh`; `scripts/run_npu_server.sh` preserves existing callers.
+
+## 31-bit FHE Negacyclic NTT / INTT Path
+
+This component also includes 31-bit negacyclic NTT / INTT primitives for FHE (CKKS / BFV / BGV) over `Z_q[X] / (X^N + 1)` inside the same `cann_crypto_ntt_device` library, exposed via [op_host/ntt_fhe_ops.h](op_host/ntt_fhe_ops.h) and [op_host/ntt_fhe_internal.h](op_host/ntt_fhe_internal.h):
+
+- **Parameters**: Canonical unsigned `uint32_t` residues in `[0, q)`, distinct odd primes `q < 2^31` with `q == 1 (mod 2N)`, `N = 2^k in [32, 2^20]`, up to `limbs <= 128` RNS channels. `N = 65536` uses a 4x8-bit balanced signed INT8 Cube 4-Step matrix decomposition with AIC/AIV dual-slot ring handoff (`batch <= 2047`), `N >= 256` uses vectorized butterfly kernels (`local6` + deep vector stages), and `N >= 32` provides scalar fallback.
+- **Role split**: High-batch PQC (`N = 256` ML-KEM / ML-DSA) continues using the existing PQC Cube pipeline; 31-bit negacyclic FHE workloads (especially `N = 65536`, `q >= 2^28`, `L > 16`, and INTT) use `ascend_ntt_u32`, `ascend_intt_from_u32`, and `ascend_matrix_ntt_*`.
+- **Ascend 910B3 measurements** (CANN 8.3.RC1, device-resident median over 15 runs): `0.496 ms` forward NTT and `0.540 ms` INTT at `N = 65536, B = 4, L = 16` (28-bit, `4.94x` over the existing `2.449 ms` RNS path); `0.387 ms` forward and `0.415 ms` INTT at `N = 65536, B = 1, L = 40` (31-bit).

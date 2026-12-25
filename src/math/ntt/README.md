@@ -8,15 +8,15 @@ NTT 组件使用原生 Ascend C Kernel 直调。Host 负责参数检查、Tiling
 
 | 目录 | 职责 |
 | --- | --- |
-| `op_host/` | 参数和缓冲区检查、Tiling、运行时启动、内部 C++ 接口及数据布局工具 |
-| `op_kernel/` | Kernel 入口、Cube/Vector 计算、PQC 路径、阶段调度和共享 Tiling 数据 |
-| `tests/ut/op_host/` | 不需要 CANN 的 Host、数据生成器和命令行回归 |
+| `op_host/` | 参数和缓冲区检查、Tiling、运行时启动、内部 C++ 接口（`ntt_internal.h` / `ntt_fhe_internal.h`）、31-bit FHE C ABI（`ntt_fhe_ops.h`）及数据布局工具 |
+| `op_kernel/` | 通用/PQC Kernel 入口与实现；`op_kernel/fhe/` 存放 31-bit 负循环 FHE NTT/INTT Scalar/Vector/Cube/MIX 内核、`.asc` 启动封装与预生成调度头（`op_kernel/fhe/generated/`） |
+| `tests/ut/op_host/` | 不需要 CANN 的 Host、数据生成器、命令行回归与 FHE NTT/INTT KAT/SSA 代码生成测试 |
 | `tests/ut/op_kernel/` | 使用 tikicpulib 执行真实 Kernel 的 CPU 单元测试 |
-| `tests/st/` | 原生接口的设备端到端正确性测试入口 |
-| `tests/assets/` | 固定的生成器 golden 摘要 |
-| `examples/` | 设备内存和 stream 管理、原生调用示例 |
-| `scripts/` | 示例和测试共用的数据生成、比较和性能验收脚本 |
-| `cmake/` | 设备构建、安装和打包逻辑 |
+| `tests/st/` | 原生接口的设备端到端正确性测试入口（覆盖 PQC/28-bit RNS 与 31-bit FHE NTT/INTT） |
+| `tests/assets/` | 固定的生成器 golden 摘要（`ntt_data_golden.json` 与 `ntt_fhe_kat_golden.json`） |
+| `examples/` | 设备内存和 stream 管理、原生调用示例（`main.cpp` 与 `fhe_main.cpp`） |
+| `scripts/` | 示例和测试共用的数据生成、比较和性能验收脚本；`scripts/fhe_codegen/` 存放 FHE Vector SSA 调度代码生成器 |
+| `cmake/` | 设备构建、安装和打包逻辑（支持 CANN 9.0+ 原生 ASC 及 FHE 路径的 CANN 8.3 `ascendc.cmake`） |
 
 `op_kernel/ntt.cpp` 是薄入口，具体计算继续按职责拆分：`ntt_device_pqc.hpp` 处理 PQC 路径，`ntt_device_subntt.hpp` 处理子 NTT，`ntt_device_phase2.hpp` 处理 four-step 第二阶段，`ntt_device_merge.hpp` 处理合并。无需把这些实现拼接成单个文件。
 
@@ -62,3 +62,11 @@ ls build/ntt-install/include/cann_crypto/ntt/ntt_internal.h
 ```
 
 完整验证命令和依赖说明见[测试说明](tests/README.md)。性能验收继续使用 `scripts/kem_entry.sh`、`scripts/dsa_entry.sh`、`scripts/rns_entry.sh`；`scripts/run_npu_server.sh` 保留已有调用兼容性。
+
+## 31-bit FHE 负循环 NTT / INTT 路径
+
+本组件在同一目录与统一设备库 `cann_crypto_ntt_device` 中新增面向全同态加密（CKKS / BFV / BGV）的 31-bit 负循环 NTT / INTT 实现，计算多项式环 `Z_q[X] / (X^N + 1)` 上的批量多通道 RNS 变换，接口定义见 [op_host/ntt_fhe_ops.h](op_host/ntt_fhe_ops.h) 与 [op_host/ntt_fhe_internal.h](op_host/ntt_fhe_internal.h)：
+
+- **参数范围**：规范无符号 `uint32_t` 余数 `[0, q)`，互异奇素数 `q < 2^31` 且 `q == 1 (mod 2N)`，`N = 2^k in [32, 2^20]`，单次最多 `limbs <= 128` 通道；`N = 65536` 走 4×8-bit 平衡有符号 INT8 Cube 4-Step 矩阵分解与 AIC/AIV 双槽 Ring Handoff 融合核（`batch <= 2047`），`N >= 256` 走 Vector 蝶形（`local6` + 深度向量蝶形），`N >= 32` 走 Scalar 回退。
+- **适用分工**：PQC（ML-KEM / ML-DSA `N = 256` 大批量）继续走原有 PQC Cube 路径；31-bit 负循环 FHE 场景（特别是 `N = 65536` 与 `q >= 2^28` / `L > 16` / INTT）使用 `ascend_ntt_u32`、`ascend_intt_from_u32` 与 `ascend_matrix_ntt_*`。
+- **Ascend 910B3 实测**（CANN 8.3.RC1，设备驻留，15 次中位数）：在 `N = 65536, B = 4, L = 16`（28-bit）上正向 NTT 为 `0.496 ms`、逆向 INTT 为 `0.540 ms`（相对原有 RNS 路径 `2.449 ms` 加速 `4.94x`）；在 `N = 65536, B = 1, L = 40`（31-bit）上正向 `0.387 ms`、逆向 `0.415 ms`。
